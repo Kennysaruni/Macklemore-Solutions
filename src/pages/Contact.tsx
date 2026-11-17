@@ -99,9 +99,10 @@ export default function Contact() {
                       <a href="tel:+14374316340" className="block text-slate-600 hover:text-brand-blue transition-colors">+1 (437) 431-6340 <span className="text-slate-400 text-xs">(Canada)</span></a>
                       <a href="tel:+2348162698778" className="block text-slate-600 hover:text-brand-blue transition-colors">+234 816 269 8778 <span className="text-slate-400 text-xs">(Nigeria)</span></a>
                     </div>
-                    <p className="text-slate-500 text-xs mt-2">
-                      Available Mon-Fri, 9am-6pm EST
-                    </p>
+                    <div className="text-slate-500 text-xs mt-2 space-y-0.5">
+                      <p>USA & Canada: Mon–Fri, 9am–6pm EST</p>
+                      <p>Nigeria: Mon–Fri, 9am–6pm WAT</p>
+                    </div>
                   </div>
                 </div>
 
