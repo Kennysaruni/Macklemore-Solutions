@@ -1,17 +1,16 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
 
   --color-navy-900: #050B14;
   --color-navy-800: #0A1628;
   --color-navy-700: #112240;
 
-  /* --color-brand-blue: #1DA1F2; */
   --color-brand-blue: #FF2400;
   --color-brand-blue-hover: #D01D00;
-  --color-brand-cyan: #0A1628; /* Changed from white to black/navy to fix invisible text on white background */
+  --color-brand-cyan: #0A1628;
 }
 
 @layer base {
@@ -21,7 +20,10 @@
 
   h1,
   h2,
-  h3,
+  h3 {
+    @apply font-display text-slate-900 tracking-tight;
+  }
+
   h4,
   h5,
   h6 {

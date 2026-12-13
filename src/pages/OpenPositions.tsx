@@ -148,48 +148,51 @@ export default function OpenPositions() {
   };
 
   return (
-    <div className="flex flex-col pt-32 pb-24 bg-white min-h-screen">
-      <div className="max-w-[1440px] mx-auto px-6 w-full">
-        {/* Navigation Breadcrumb */}
-        <div className="mb-8">
-          <Link
-            to="/careers"
-            className="inline-flex items-center text-sm font-medium text-slate-500 hover:text-brand-blue transition-colors group"
-          >
-            <ArrowLeft className="w-4 h-4 mr-2 group-hover:-translate-x-1 transition-transform" />
-            Back to Careers Overview
-          </Link>
-        </div>
+    <div className="flex flex-col bg-white min-h-screen">
+      {/* Photographic Hero */}
+      <section className="relative bg-navy-900 text-white overflow-hidden mb-10">
+        <img
+          src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1500&q=80"
+          alt="Macklemore engineering team"
+          className="absolute inset-0 w-full h-full object-cover opacity-30"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-navy-900 via-navy-900/92 to-navy-900/65" />
 
-        {/* Hero Section */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-16 pb-12 border-b border-slate-100">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="max-w-3xl"
-          >
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-display font-bold text-slate-900 mb-6 leading-tight">
-              Open Positions
-            </h1>
-            <p className="text-xl text-slate-600 leading-relaxed">
-              Explore opportunities to build autonomous systems, enterprise automation, and secure AI infrastructure with our multidisciplinary teams across North America and West Africa.
-            </p>
-          </motion.div>
+        <div className="max-w-[1440px] mx-auto px-6 py-12 md:py-16 relative z-10">
+          <div className="mb-4">
+            <Link
+              to="/careers"
+              className="inline-flex items-center text-xs font-medium text-slate-300 hover:text-white transition-colors group"
+            >
+              <ArrowLeft className="w-3.5 h-3.5 mr-1.5 group-hover:-translate-x-1 transition-transform" />
+              Back to Careers Overview
+            </Link>
+          </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="flex flex-col sm:flex-row items-start sm:items-center gap-4 shrink-0"
-          >
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div className="max-w-2xl">
+              <span className="text-xs font-semibold uppercase tracking-wider text-brand-blue block mb-2">
+                Open Roles
+              </span>
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-display font-bold text-white mb-3">
+                Open Positions
+              </h1>
+              <p className="text-base md:text-lg text-slate-300 leading-snug">
+                Build enterprise software, automation systems, and secure AI across North America and West Africa.
+              </p>
+            </div>
+
             <button
               onClick={() => openApplyModal("General Application")}
-              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-slate-900 text-white font-medium hover:bg-slate-800 transition-colors shadow-sm text-sm"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-brand-blue hover:bg-brand-blue-hover text-white font-semibold transition-colors shadow-sm text-sm shrink-0"
             >
               Submit Open Application <ArrowRight className="w-4 h-4" />
             </button>
-          </motion.div>
+          </div>
         </div>
+      </section>
+
+      <div className="max-w-[1440px] mx-auto px-6 w-full pb-20">
 
         {/* Culture & Value Highlights */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-14">

@@ -1,97 +1,113 @@
-import { motion } from "motion/react";
-import { ArrowRight, CreditCard, Ticket, GraduationCap, Building2 } from "lucide-react";
+import { Link } from "react-router-dom";
+import { ArrowRight, CreditCard, Ticket, Building2, CheckCircle2 } from "lucide-react";
+import { usePageMeta } from "../lib/seo";
 
 export default function PaymentHub() {
+  usePageMeta({
+    title: "Payment Hub",
+    description:
+      "Billing options for Macklemore Solutions service invoices, subscriptions, and institutional training discounts.",
+    canonicalPath: "/payment-hub",
+  });
+
   return (
-    <div className="flex flex-col pt-32 pb-24 bg-white min-h-screen">
-      <div className="max-w-7xl mx-auto px-6 w-full">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="max-w-3xl mb-16"
-        >
-          <h1 className="text-4xl md:text-5xl font-display font-bold text-slate-900 mb-6">
-            Payment Hub
-          </h1>
-          <p className="text-xl text-slate-600 leading-relaxed">
-            Secure, streamlined payment management for Macklemore Solutions subscriptions, service engagements, and training programs.
-          </p>
-        </motion.div>
+    <div className="flex flex-col bg-white min-h-screen">
+      {/* Hero */}
+      <section className="relative bg-navy-900 text-white overflow-hidden">
+        <img
+          src="https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&w=1500&q=80"
+          alt="Enterprise billing and financial operations"
+          className="absolute inset-0 w-full h-full object-cover opacity-30"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-navy-900 via-navy-900/92 to-navy-900/65" />
 
-        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={{ visible: { transition: { staggerChildren: 0.1 } } }} className="grid md:grid-cols-3 gap-8 mb-24">
-          <motion.div
-            variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}
-            whileHover={{ y: -8 }}
-            className="bg-slate-50 border border-slate-200 rounded-2xl p-8 shadow-sm flex flex-col transition-shadow hover:shadow-md"
-          >
-            <div className="w-12 h-12 rounded-xl bg-white border border-slate-200 flex items-center justify-center mb-6">
-              <CreditCard className="w-6 h-6 text-brand-blue" />
-            </div>
-            <h2 className="text-2xl font-display font-bold text-slate-900 mb-4">Service Payments</h2>
-            <p className="text-slate-600 mb-8 flex-grow">
-              Pay invoices for completed milestones, engagement packages, and one-off consulting services quickly and securely.
+        <div className="max-w-[1440px] mx-auto px-6 py-12 md:py-16 relative z-10">
+          <nav aria-label="Breadcrumb" className="text-xs text-slate-300 mb-5 flex items-center gap-2">
+            <Link to="/" className="hover:text-white">Home</Link>
+            <span>/</span>
+            <span className="text-white font-semibold">Payment Hub</span>
+          </nav>
+
+          <div className="max-w-2xl space-y-3">
+            <span className="text-xs font-semibold uppercase tracking-wider text-brand-blue block">
+              Client Billing
+            </span>
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-display font-bold text-white">
+              Payment &amp; Billing Hub
+            </h1>
+            <p className="text-base md:text-lg text-slate-300 leading-snug">
+              Streamlined billing support for project milestones, managed subscriptions, and institutional training grants.
             </p>
-            <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} className="w-full">
-              <button className="w-full py-3 rounded-lg bg-brand-blue text-white font-medium hover:bg-brand-blue-hover transition-colors shadow-sm">
-                Pay Invoice
-              </button>
-            </motion.div>
-          </motion.div>
-
-          <motion.div
-            variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}
-            whileHover={{ y: -8 }}
-            className="bg-brand-blue border border-brand-blue/20 rounded-2xl p-8 shadow-md flex flex-col text-white transition-shadow hover:shadow-lg"
-          >
-            <div className="w-12 h-12 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center mb-6">
-              <Building2 className="w-6 h-6 text-white" />
-            </div>
-            <h2 className="text-2xl font-display font-bold mb-4">Subscription Plans</h2>
-            <p className="text-white/80 mb-8 flex-grow">
-              Manage your ongoing automation infrastructure and managed security subscriptions. Upgrade, downgrade, or review billing history.
-            </p>
-            <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} className="w-full">
-              <button className="w-full py-3 rounded-lg bg-white text-brand-blue font-medium hover:bg-white/90 transition-colors shadow-sm">
-                Manage Subscription
-              </button>
-            </motion.div>
-          </motion.div>
-
-          <motion.div
-            variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}
-            whileHover={{ y: -8 }}
-            className="bg-slate-50 border border-slate-200 rounded-2xl p-8 shadow-sm flex flex-col transition-shadow hover:shadow-md"
-          >
-            <div className="w-12 h-12 rounded-xl bg-white border border-slate-200 flex items-center justify-center mb-6">
-              <Ticket className="w-6 h-6 text-brand-cyan" />
-            </div>
-            <h2 className="text-2xl font-display font-bold text-slate-900 mb-4">Discounts & Offers</h2>
-            <p className="text-slate-600 mb-8 flex-grow">
-              Claim approved discounts for students, academic institutions, and qualified non-profit organizations on our AI Education programs.
-            </p>
-            <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} className="w-full">
-              <button className="w-full py-3 rounded-lg bg-white border border-slate-200 text-slate-700 font-medium hover:bg-slate-50 transition-colors shadow-sm">
-                Apply Discount Code
-              </button>
-            </motion.div>
-          </motion.div>
-        </motion.div>
-
-        <div className="bg-slate-900 rounded-3xl p-10 md:p-16 text-center text-white relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-brand-cyan/20 blur-[100px] rounded-full pointer-events-none"></div>
-          <div className="absolute bottom-0 left-0 w-64 h-64 bg-brand-blue/20 blur-[100px] rounded-full pointer-events-none"></div>
-          
-          <h2 className="text-3xl font-display font-bold mb-4 relative z-10">Academic & Training Discounts</h2>
-          <p className="text-slate-300 mb-8 max-w-2xl mx-auto text-lg relative z-10">
-            Are you a student or faculty member accessing our AI Education programs? Speak to our team to ensure your institutional discount is applied before checkout.
-          </p>
-          <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} className="inline-block relative z-10">
-            <button className="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-brand-blue text-white font-medium hover:bg-brand-blue-hover transition-colors shadow-lg shadow-brand-blue/20 relative z-10">
-              Verify Academic Status <ArrowRight className="w-5 h-5" />
-            </button>
-          </motion.div>
+          </div>
         </div>
-      </div>
+      </section>
+
+      <section className="py-14 bg-white">
+        <div className="max-w-[1440px] mx-auto px-6 grid md:grid-cols-3 gap-6">
+          <div className="bg-slate-50 border border-slate-200 rounded-2xl p-7 flex flex-col justify-between">
+            <div>
+              <div className="w-11 h-11 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-brand-blue mb-5">
+                <CreditCard className="w-5 h-5" />
+              </div>
+              <h2 className="text-xl font-display font-bold text-navy-800 mb-2">Service Invoices</h2>
+              <p className="text-sm text-slate-600 mb-6">
+                Settle project milestones and consulting invoices via card or commercial wire transfer.
+              </p>
+            </div>
+            <Link
+              to="/contact"
+              className="w-full py-3 rounded-lg bg-navy-800 hover:bg-navy-700 text-white text-sm font-semibold text-center transition-colors"
+            >
+              Request Payment Link
+            </Link>
+          </div>
+
+          <div className="bg-navy-800 border border-navy-700 rounded-2xl p-7 flex flex-col justify-between text-white">
+            <div>
+              <div className="w-11 h-11 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center text-brand-blue mb-5">
+                <Building2 className="w-5 h-5" />
+              </div>
+              <h2 className="text-xl font-display font-bold text-white mb-2">Managed Subscriptions</h2>
+              <p className="text-sm text-slate-300 mb-6">
+                Manage ongoing platform licenses, managed operations retainers, and seat expansions.
+              </p>
+            </div>
+            <Link
+              to="/request-demo"
+              className="w-full py-3 rounded-lg bg-brand-blue hover:bg-brand-blue-hover text-white text-sm font-semibold text-center transition-colors"
+            >
+              Manage Plan With Account Team
+            </Link>
+          </div>
+
+          <div className="bg-slate-50 border border-slate-200 rounded-2xl p-7 flex flex-col justify-between">
+            <div>
+              <div className="w-11 h-11 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-navy-800 mb-5">
+                <Ticket className="w-5 h-5" />
+              </div>
+              <h2 className="text-xl font-display font-bold text-navy-800 mb-2">Academic &amp; NGO Grants</h2>
+              <p className="text-sm text-slate-600 mb-6">
+                Verify student, university, or non-profit eligibility for AI Education program discounts.
+              </p>
+            </div>
+            <Link
+              to="/contact"
+              className="w-full py-3 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-navy-800 text-sm font-semibold text-center transition-colors inline-flex items-center justify-center gap-1.5"
+            >
+              Verify Academic Status <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+        </div>
+
+        <div className="max-w-[1440px] mx-auto px-6 mt-8">
+          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 flex items-center gap-2.5">
+            <CheckCircle2 className="w-4 h-4 text-navy-800 shrink-0" />
+            <span>
+              All payment card processing is handled directly by PCI-DSS compliant partners. Questions? Email <a href="mailto:info@macklemoresolutions.com" className="text-brand-blue font-semibold hover:underline">info@macklemoresolutions.com</a>.
+            </span>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
