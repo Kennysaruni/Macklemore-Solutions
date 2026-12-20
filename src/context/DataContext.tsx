@@ -1,5 +1,6 @@
-import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import React, { createContext, useContext, useEffect, useState, useCallback, useMemo } from 'react';
 import { supabase } from '../lib/supabase';
+import { PRODUCTS_CATALOG, ProductDefinition } from '../data/products';
 
 export interface TeamMember {
   id: string;
@@ -87,6 +88,7 @@ interface DataContextType {
   eguides: EGuide[];
   playbooks: Playbook[];
   jobs: JobOpening[];
+  products: ProductDefinition[];
   loading: boolean;
   refreshData: () => Promise<void>;
   
@@ -98,6 +100,7 @@ interface DataContextType {
     eguides: boolean;
     playbooks: boolean;
     jobs: boolean;
+    products: boolean;
   };
   fetchedStates: {
     team: boolean;
@@ -107,6 +110,7 @@ interface DataContextType {
     eguides: boolean;
     playbooks: boolean;
     jobs: boolean;
+    products: boolean;
   };
   fetchTeam: (force?: boolean) => Promise<void>;
   fetchPartners: (force?: boolean) => Promise<void>;
@@ -115,9 +119,12 @@ interface DataContextType {
   fetchEGuides: (force?: boolean) => Promise<void>;
   fetchPlaybooks: (force?: boolean) => Promise<void>;
   fetchJobs: (force?: boolean) => Promise<void>;
+  fetchProducts: (force?: boolean) => Promise<void>;
   addJob: (job: Omit<JobOpening, 'id' | 'created_at'>) => Promise<{ success: boolean; error?: string; usedStorage?: 'supabase' | 'local' }>;
   updateJob: (id: string, updates: Partial<JobOpening>) => Promise<{ success: boolean; error?: string }>;
   deleteJob: (id: string) => Promise<{ success: boolean; error?: string }>;
+  upsertProductOverride: (slug: string, updates: Partial<ProductDefinition>) => Promise<{ success: boolean; usedStorage: 'supabase' | 'local' }>;
+  resetProductOverride: (slug: string) => Promise<{ success: boolean }>;
 }
 
 const DataContext = createContext<DataContextType>({
@@ -128,10 +135,11 @@ const DataContext = createContext<DataContextType>({
   eguides: [],
   playbooks: [],
   jobs: [],
+  products: PRODUCTS_CATALOG,
   loading: false,
   refreshData: async () => {},
-  loadingStates: { team: false, partners: false, blogs: false, caseStudies: false, eguides: false, playbooks: false, jobs: false },
-  fetchedStates: { team: false, partners: false, blogs: false, caseStudies: false, eguides: false, playbooks: false, jobs: false },
+  loadingStates: { team: false, partners: false, blogs: false, caseStudies: false, eguides: false, playbooks: false, jobs: false, products: false },
+  fetchedStates: { team: false, partners: false, blogs: false, caseStudies: false, eguides: false, playbooks: false, jobs: false, products: false },
   fetchTeam: async () => {},
   fetchPartners: async () => {},
   fetchBlogs: async () => {},
@@ -139,9 +147,12 @@ const DataContext = createContext<DataContextType>({
   fetchEGuides: async () => {},
   fetchPlaybooks: async () => {},
   fetchJobs: async () => {},
+  fetchProducts: async () => {},
   addJob: async () => ({ success: false }),
   updateJob: async () => ({ success: false }),
   deleteJob: async () => ({ success: false }),
+  upsertProductOverride: async () => ({ success: false, usedStorage: 'local' }),
+  resetProductOverride: async () => ({ success: false }),
 });
 
 export const useData = () => useContext(DataContext);
@@ -217,6 +228,42 @@ export const useJobs = () => {
   return { jobs, loading: loadingStates.jobs, fetchJobs, addJob, updateJob, deleteJob };
 };
 
+export const useProducts = () => {
+  const { products, loadingStates, fetchedStates, fetchProducts, upsertProductOverride, resetProductOverride } = useContext(DataContext);
+  useEffect(() => {
+    if (!fetchedStates.products && !loadingStates.products) {
+      fetchProducts();
+    }
+  }, [fetchedStates.products, loadingStates.products, fetchProducts]);
+  const visibleProducts = useMemo(() => products.filter((p) => !p.isHidden), [products]);
+  return {
+    products,
+    visibleProducts,
+    loading: loadingStates.products,
+    fetchProducts,
+    upsertProductOverride,
+    resetProductOverride,
+  };
+};
+
+const PRODUCT_OVERRIDES_KEY = 'macklemore_product_overrides';
+
+function mergeProductOverrides(overridesMap: Record<string, Partial<ProductDefinition>>): ProductDefinition[] {
+  return PRODUCTS_CATALOG.map((base) => {
+    const ov = overridesMap[base.slug];
+    return ov ? { ...base, ...ov, slug: base.slug, name: base.name } : base;
+  });
+}
+
+function readLocalProductOverrides(): Record<string, Partial<ProductDefinition>> {
+  try {
+    const raw = localStorage.getItem(PRODUCT_OVERRIDES_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+
 export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [team, setTeam] = useState<TeamMember[]>([]);
   const [partners, setPartners] = useState<Partner[]>([]);
@@ -225,6 +272,9 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [eguides, setEguides] = useState<EGuide[]>([]);
   const [playbooks, setPlaybooks] = useState<Playbook[]>([]);
   const [jobs, setJobs] = useState<JobOpening[]>([]);
+  const [products, setProducts] = useState<ProductDefinition[]>(() =>
+    mergeProductOverrides(readLocalProductOverrides())
+  );
 
   const [loadingStates, setLoadingStates] = useState({
     team: false,
@@ -234,6 +284,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     eguides: false,
     playbooks: false,
     jobs: false,
+    products: false,
   });
 
   const [fetchedStates, setFetchedStates] = useState({
@@ -244,6 +295,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     eguides: false,
     playbooks: false,
     jobs: false,
+    products: false,
   });
 
   const fetchTeam = useCallback(async (force = false) => {
@@ -487,6 +539,93 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return { success: true };
   }, []);
 
+  const fetchProducts = useCallback(async (force = false) => {
+    if (fetchedStates.products && !force) return;
+    setLoadingStates(prev => ({ ...prev, products: true }));
+    try {
+      const { data, error } = await supabase.from('products').select('*');
+      if (!error && data && data.length > 0) {
+        const overridesMap: Record<string, Partial<ProductDefinition>> = {};
+        for (const row of data) {
+          if (!row.slug) continue;
+          overridesMap[row.slug] = {
+            ...(row.tagline ? { tagline: row.tagline } : {}),
+            ...(row.short_description ? { shortDescription: row.short_description } : {}),
+            ...(row.availability ? { availability: row.availability } : {}),
+            ...(row.cta_label ? { ctaLabel: row.cta_label } : {}),
+            ...(row.custom_logo_url !== undefined ? { customLogoUrl: row.custom_logo_url || undefined } : {}),
+            ...(row.screenshot_url !== undefined ? { screenshotUrl: row.screenshot_url || undefined } : {}),
+            ...(row.is_hidden !== undefined ? { isHidden: Boolean(row.is_hidden) } : {}),
+          };
+        }
+        try {
+          localStorage.setItem(PRODUCT_OVERRIDES_KEY, JSON.stringify(overridesMap));
+        } catch {}
+        setProducts(mergeProductOverrides(overridesMap));
+      } else {
+        setProducts(mergeProductOverrides(readLocalProductOverrides()));
+      }
+      setFetchedStates(prev => ({ ...prev, products: true }));
+    } catch (err) {
+      console.warn('Could not fetch product overrides from Supabase, using local cache:', err);
+      setProducts(mergeProductOverrides(readLocalProductOverrides()));
+      setFetchedStates(prev => ({ ...prev, products: true }));
+    } finally {
+      setLoadingStates(prev => ({ ...prev, products: false }));
+    }
+  }, [fetchedStates.products]);
+
+  const upsertProductOverride = useCallback(async (slug: string, updates: Partial<ProductDefinition>) => {
+    const existing = readLocalProductOverrides();
+    const mergedOverride = { ...(existing[slug] || {}), ...updates };
+    const nextOverrides = { ...existing, [slug]: mergedOverride };
+
+    try {
+      localStorage.setItem(PRODUCT_OVERRIDES_KEY, JSON.stringify(nextOverrides));
+    } catch {}
+    setProducts(mergeProductOverrides(nextOverrides));
+
+    let usedStorage: 'supabase' | 'local' = 'local';
+    try {
+      const { error } = await supabase.from('products').upsert(
+        {
+          slug,
+          tagline: mergedOverride.tagline ?? null,
+          short_description: mergedOverride.shortDescription ?? null,
+          availability: mergedOverride.availability ?? null,
+          cta_label: mergedOverride.ctaLabel ?? null,
+          custom_logo_url: mergedOverride.customLogoUrl ?? null,
+          screenshot_url: mergedOverride.screenshotUrl ?? null,
+          is_hidden: mergedOverride.isHidden ?? false,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: 'slug' }
+      );
+      if (!error) usedStorage = 'supabase';
+    } catch (err) {
+      console.warn('Could not persist product override to Supabase, saved locally:', err);
+    }
+
+    return { success: true, usedStorage };
+  }, []);
+
+  const resetProductOverride = useCallback(async (slug: string) => {
+    const existing = readLocalProductOverrides();
+    delete existing[slug];
+    try {
+      localStorage.setItem(PRODUCT_OVERRIDES_KEY, JSON.stringify(existing));
+    } catch {}
+    setProducts(mergeProductOverrides(existing));
+
+    try {
+      await supabase.from('products').delete().eq('slug', slug);
+    } catch (err) {
+      console.warn('Could not remove product override from Supabase:', err);
+    }
+
+    return { success: true };
+  }, []);
+
   const refreshData = useCallback(async () => {
     const promises = [];
     if (fetchedStates.team) promises.push(fetchTeam(true));
@@ -496,8 +635,9 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (fetchedStates.eguides) promises.push(fetchEGuides(true));
     if (fetchedStates.playbooks) promises.push(fetchPlaybooks(true));
     if (fetchedStates.jobs) promises.push(fetchJobs(true));
+    if (fetchedStates.products) promises.push(fetchProducts(true));
     await Promise.all(promises);
-  }, [fetchedStates, fetchTeam, fetchPartners, fetchBlogs, fetchCaseStudies, fetchEGuides, fetchPlaybooks, fetchJobs]);
+  }, [fetchedStates, fetchTeam, fetchPartners, fetchBlogs, fetchCaseStudies, fetchEGuides, fetchPlaybooks, fetchJobs, fetchProducts]);
 
   const loading = Object.values(loadingStates).some(Boolean);
 
@@ -510,6 +650,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
       eguides,
       playbooks,
       jobs,
+      products,
       loading,
       refreshData,
       loadingStates,
@@ -521,9 +662,12 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
       fetchEGuides,
       fetchPlaybooks,
       fetchJobs,
+      fetchProducts,
       addJob,
       updateJob,
-      deleteJob
+      deleteJob,
+      upsertProductOverride,
+      resetProductOverride
     }}>
       {children}
     </DataContext.Provider>

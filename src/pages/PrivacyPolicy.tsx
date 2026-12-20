@@ -29,7 +29,7 @@ export default function PrivacyPolicy() {
   ];
 
   return (
-    <div className="flex flex-col pt-24 md:pt-28 pb-16 bg-white min-h-screen text-slate-600">
+    <div className="flex flex-col pt-10 md:pt-14 pb-16 bg-white min-h-screen text-slate-600">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 w-full overflow-hidden">
         {/* Breadcrumb */}
         <div className="mb-4">

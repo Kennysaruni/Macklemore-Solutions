@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { motion } from 'motion/react';
-import { ArrowLeft, Download, BookOpen } from 'lucide-react';
+import { ArrowLeft, Download, BookOpen, Loader2 } from 'lucide-react';
 import { usePlaybooks } from '../context/DataContext';
 
 export default function PlaybookView() {
@@ -11,25 +10,25 @@ export default function PlaybookView() {
 
   useEffect(() => {
     if (!loading && playbooks.length > 0) {
-      const found = playbooks.find(p => p.id === id);
+      const found = playbooks.find((p) => p.id === id);
       setPlaybook(found || null);
     }
   }, [id, playbooks, loading]);
 
   if (loading) {
     return (
-      <div className="min-h-screen pt-36 pb-24 flex justify-center items-center bg-slate-50">
-        <p className="text-xl text-slate-500">Loading playbook...</p>
+      <div className="min-h-[60vh] flex justify-center items-center bg-slate-50">
+        <Loader2 className="w-8 h-8 animate-spin text-brand-blue" />
       </div>
     );
   }
 
   if (!playbook) {
     return (
-      <div className="min-h-screen pt-36 pb-24 flex flex-col justify-center items-center bg-slate-50">
-        <h1 className="text-3xl font-display font-bold text-slate-900 mb-4">Playbook Not Found</h1>
-        <p className="text-slate-600 mb-8">The AI playbook you're looking for doesn't exist or has been removed.</p>
-        <Link to="/playbooks" className="px-6 py-3 rounded-full bg-brand-blue text-white font-medium hover:bg-brand-blue-hover transition-colors">
+      <div className="min-h-[60vh] py-16 flex flex-col justify-center items-center bg-slate-50 px-6 text-center">
+        <h1 className="text-3xl font-display font-bold text-navy-800 mb-3">Playbook Not Found</h1>
+        <p className="text-slate-600 mb-6 text-sm">The AI playbook you're looking for doesn't exist or has been removed.</p>
+        <Link to="/playbooks" className="px-6 py-3 rounded-lg bg-brand-blue text-white font-semibold text-sm hover:bg-brand-blue-hover transition-colors">
           Back to Playbooks
         </Link>
       </div>
@@ -37,83 +36,64 @@ export default function PlaybookView() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 pt-28 pb-24">
+    <div className="min-h-screen bg-slate-50 pt-10 md:pt-14 pb-20">
       <div className="max-w-5xl mx-auto px-6">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-        >
-          <Link to="/playbooks" className="inline-flex items-center text-brand-blue font-medium hover:text-blue-700 transition-colors mb-8">
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            Back to all playbooks
-          </Link>
+        <Link to="/playbooks" className="inline-flex items-center text-sm text-brand-blue font-semibold hover:underline mb-6">
+          <ArrowLeft className="w-4 h-4 mr-1.5" />
+          Back to all playbooks
+        </Link>
 
-          <div className="bg-white rounded-3xl p-8 md:p-12 border border-slate-200 shadow-sm mb-8">
-            <div className="flex flex-col md:flex-row gap-12 items-start">
-              <div className="w-full md:w-1/3 shrink-0">
-                <div className="aspect-[3/4] rounded-2xl overflow-hidden bg-slate-100 border border-slate-200 shadow-inner relative group">
-                  {playbook.image_url ? (
-                    <img 
-                      src={playbook.image_url} 
-                      alt={playbook.title}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center text-slate-400">
-                      <BookOpen className="w-16 h-16 opacity-20" />
-                    </div>
-                  )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-900/60 to-transparent pointer-events-none opacity-60"></div>
-                  <div className="absolute bottom-4 left-4 bg-white/90 backdrop-blur-sm p-3 rounded-2xl shadow-lg text-brand-blue">
-                    <BookOpen className="w-6 h-6" />
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex-1">
-                <div className="inline-flex items-center gap-2 mb-4">
-                  <span className="text-xs font-bold tracking-wider uppercase text-brand-blue bg-brand-blue/10 px-3 py-1.5 rounded-md">
-                    AI Playbook
-                  </span>
-                </div>
-                <h1 className="text-3xl md:text-4xl font-display font-bold text-slate-900 leading-tight mb-6">
-                  {playbook.title}
-                </h1>
-                
-                <div className="prose prose-lg text-slate-600 mb-8 whitespace-pre-wrap">
-                  {playbook.description}
-                </div>
-                
-                {playbook.content && (
-                  <div className="prose prose-lg text-slate-700 mb-8 whitespace-pre-wrap">
-                    {playbook.content}
+        <div className="bg-white rounded-2xl p-6 md:p-10 border border-slate-200 shadow-xs mb-8">
+          <div className="flex flex-col md:flex-row gap-8 items-start">
+            <div className="w-full md:w-1/3 shrink-0">
+              <div className="aspect-[3/4] rounded-xl overflow-hidden bg-slate-100 border border-slate-200 relative">
+                {playbook.image_url ? (
+                  <img src={playbook.image_url} alt={playbook.title} className="w-full h-full object-cover" />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center text-slate-400">
+                    <BookOpen className="w-16 h-16 opacity-20" />
                   </div>
                 )}
-
-                <div className="flex flex-col sm:flex-row gap-4">
-                  <a 
-                    href={playbook.download_url} 
-                    target="_blank" 
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center px-6 py-3 rounded-xl bg-brand-blue text-white font-bold hover:bg-brand-blue-hover transition-colors shadow-sm"
-                  >
-                    <Download className="w-5 h-5 mr-2" /> Download Playbook
-                  </a>
-                </div>
               </div>
             </div>
-          </div>
 
-          <div className="bg-white rounded-3xl overflow-hidden border border-slate-200 shadow-sm h-[800px]">
-            <iframe 
-              src={playbook.download_url} 
-              className="w-full h-full border-0"
-              title={playbook.title}
-            >
-              <p>Your browser does not support iframes. <a href={playbook.download_url}>Download the PDF</a>.</p>
-            </iframe>
+            <div className="flex-1">
+              <span className="inline-block text-xs font-bold tracking-wider uppercase text-brand-blue bg-brand-blue/10 px-2.5 py-1 rounded-md mb-3">
+                AI Playbook
+              </span>
+              <h1 className="text-2xl md:text-4xl font-display font-bold text-navy-800 leading-tight mb-4">
+                {playbook.title}
+              </h1>
+
+              <div className="text-sm sm:text-base text-slate-600 mb-6 whitespace-pre-wrap leading-relaxed">
+                {playbook.description}
+              </div>
+
+              {playbook.content && (
+                <div className="text-sm sm:text-base text-slate-700 mb-6 whitespace-pre-wrap leading-relaxed">
+                  {playbook.content}
+                </div>
+              )}
+
+              <a
+                href={playbook.download_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center px-6 py-3 rounded-lg bg-brand-blue text-white text-sm font-semibold hover:bg-brand-blue-hover transition-colors shadow-xs"
+              >
+                <Download className="w-4 h-4 mr-2" /> Download Playbook
+              </a>
+            </div>
           </div>
-        </motion.div>
+        </div>
+
+        <div className="bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-xs h-[760px]">
+          <iframe src={playbook.download_url} className="w-full h-full border-0" title={playbook.title}>
+            <p>
+              Your browser does not support iframes. <a href={playbook.download_url}>Download the PDF</a>.
+            </p>
+          </iframe>
+        </div>
       </div>
     </div>
   );
