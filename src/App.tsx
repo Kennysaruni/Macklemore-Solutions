@@ -10,10 +10,9 @@ import { AuthProvider } from "./context/AuthContext";
 import ProtectedRoute from "./components/ProtectedRoute";
 import AdminLayout from "./components/AdminLayout";
 import { DataProvider } from "./context/DataContext";
-import LoadingSpinner from "./components/LoadingSpinner";
+import Home from "./pages/Home";
 
 // Lazy-loaded pages
-const Home = lazy(() => import("./pages/Home"));
 const Products = lazy(() => import("./pages/Products"));
 const ProductDetail = lazy(() => import("./pages/ProductDetail"));
 const ProductBrief = lazy(() => import("./pages/ProductBrief"));
@@ -62,7 +61,7 @@ export default function App() {
     <AuthProvider>
       <DataProvider>
         <BrowserRouter>
-          <Suspense fallback={<LoadingSpinner />}>
+          <Suspense fallback={null}>
             <Routes>
               <Route path="/" element={<Layout />}>
                 <Route index element={<Home />} />

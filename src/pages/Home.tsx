@@ -54,7 +54,7 @@ const BUSINESS_OUTCOMES = [
   {
     num: "01",
     title: "Accelerate growth",
-    desc: "Unify sales pipelines, digital commerce, and responsive customer support.",
+    desc: "Turn website visitors into qualified pipeline, close deals faster, and keep customers coming back with instant support.",
     icon: TrendingUp,
     products: [
       { slug: "salesiq", label: "SalesIQ" },
@@ -64,8 +64,8 @@ const BUSINESS_OUTCOMES = [
   },
   {
     num: "02",
-    title: "Operational efficiency",
-    desc: "Automate workflows, coordinate teams, and monitor field assets in real time.",
+    title: "Cut operational drag",
+    desc: "Take manual approvals, paper site logs, and spreadsheet handoffs off your team's plate so they focus on high-value work.",
     icon: Workflow,
     products: [
       { slug: "flowai", label: "FlowAI" },
@@ -76,8 +76,8 @@ const BUSINESS_OUTCOMES = [
   },
   {
     num: "03",
-    title: "Enterprise security",
-    desc: "Protect identity, endpoints, controlled contracts, and boardroom decisions.",
+    title: "Protect what matters",
+    desc: "Lock down board packs, contracts, staff logins, and company devices before an incident disrupts your business.",
     icon: ShieldCheck,
     products: [
       { slug: "secure360", label: "Secure360" },
@@ -87,8 +87,8 @@ const BUSINESS_OUTCOMES = [
   },
   {
     num: "04",
-    title: "Actionable intelligence",
-    desc: "Consolidate operational data into executive dashboards and governance views.",
+    title: "Decide with confidence",
+    desc: "Replace conflicting weekly spreadsheets with live dashboards every manager and director can trust.",
     icon: BarChart3,
     products: [
       { slug: "dataiq", label: "DataIQ" },
@@ -446,13 +446,9 @@ export default function Home() {
                       transition: { duration: 0.5, ease: EASE_OUT },
                     },
                   }}
-                  className="text-[15px] sm:text-base text-ink-500 leading-relaxed max-w-[360px]"
+                  className="text-[15px] sm:text-base text-ink-500 leading-relaxed max-w-[400px]"
                 >
-                  Intelligent{" "}
-                  <strong className="font-medium text-ink-900">
-                    enterprise products
-                  </strong>{" "}
-                  and technology solutions engineered to scale with precision.
+                  Stop running your business on scattered spreadsheets, stalled email approvals, and disconnected tools. Macklemore gives your team ready-to-deploy platforms—and the specialists who make them work.
                 </motion.p>
 
                 <motion.div
@@ -490,8 +486,8 @@ export default function Home() {
                   aria-hidden="true"
                   className="w-4 h-4 text-brand-crimson stroke-[2]"
                 />
-                <p className="text-xs text-ink-700 font-medium max-w-[230px] leading-relaxed">
-                  Twelve purpose-built platforms tailored for your business
+                <p className="text-xs text-ink-700 font-medium max-w-[260px] leading-relaxed">
+                  Start with one bottleneck today—or connect all twelve platforms
                 </p>
               </motion.div>
             </motion.div>
@@ -528,8 +524,8 @@ export default function Home() {
             >
               <div className="flex items-center justify-between gap-5 pt-3">
                 <div className="space-y-3">
-                  <p className="text-[13px] font-medium text-ink-900 leading-snug max-w-[210px]">
-                    Explore our comprehensive suite of enterprise platforms, from discovery.
+                  <p className="text-[13px] font-medium text-ink-900 leading-snug max-w-[215px]">
+                    See which platform solves your biggest operational bottleneck first.
                   </p>
                   <Plus
                     aria-hidden="true"
@@ -560,12 +556,12 @@ export default function Home() {
                 </div>
 
                 <h2 className="text-2xl sm:text-[26px] font-display font-normal text-[#111317] leading-[1.16] tracking-[-0.02em]">
-                  Thrive with Macklemore across your enterprise
+                  One partner from day one to daily operations
                 </h2>
 
                 <div className="flex items-end justify-between gap-4 pt-2">
-                  <p className="text-xs text-ink-700 leading-relaxed max-w-[185px]">
-                    Discover how our twelve platforms transform operations and drive measurable growth.
+                  <p className="text-xs text-ink-700 leading-relaxed max-w-[205px]">
+                    You don&apos;t just buy software—we tailor it to your workflows, train your staff, and stay on call as you grow.
                   </p>
                   <Link
                     to="/products"
@@ -592,7 +588,7 @@ export default function Home() {
         >
           <div className="md:col-span-3 space-y-2">
             <div className="text-sm font-display font-normal tracking-wide text-white/90 leading-snug uppercase">
-              Who Macklemore actually are
+              What you actually get
             </div>
             <Link
               to="/advantage"
@@ -604,13 +600,15 @@ export default function Home() {
 
           <div className="md:col-span-6">
             <p className="text-lg sm:text-xl lg:text-[22px] font-display font-normal leading-[1.38] text-white/75">
-              Our solutions are crafted to{" "}
+              When you work with Macklemore, you stop{" "}
               <span className="text-white font-medium">
-                enhance operational efficiency
+                juggling disconnected vendors
               </span>
-              , enabling{" "}
-              <span className="text-white font-medium">sustainable growth</span>{" "}
-              in a rapidly evolving digital landscape.
+              . You get ready-built software tailored to how your team works—{" "}
+              <span className="text-white font-medium">
+                deployed, integrated, and supported
+              </span>{" "}
+              by one accountable partner.
             </p>
           </div>
 
@@ -635,7 +633,7 @@ export default function Home() {
           className="scroll-mt-32"
         >
           <h2 className="text-2xl sm:text-[28px] font-display font-normal text-ink-900 leading-[1.3] tracking-[-0.02em] max-w-4xl mb-7">
-            An enterprise technology partner uniting purpose-built software products, structured implementation, and ongoing operational support.
+            Built for leadership teams tired of paying for software nobody adopts—or waiting days for answers buried in spreadsheets.
           </h2>
 
           <div className="grid md:grid-cols-3 gap-[2px] bg-white rounded-[36px] overflow-hidden border border-slate-100">
@@ -644,19 +642,19 @@ export default function Home() {
                 num: "12",
                 icon: Layers,
                 caption:
-                  "Integrated enterprise platforms across governance, AI automation, and field operations.",
+                  "Ready-to-deploy platforms you can launch individually to fix one bottleneck today—or connect together across your entire business.",
               },
               {
                 num: "03",
                 icon: Globe,
                 caption:
-                  "Core product pillars spanning Enterprise Management, AI & Intelligence, and Infrastructure.",
+                  "Core areas covered under one roof: your back-office management, your AI & customer growth, and your field & IT operations.",
               },
               {
                 num: "05",
                 icon: ShieldCheck,
                 caption:
-                  "Structured delivery phases from discovery and walkthrough through deployment and support.",
+                  "Clear delivery steps—so you always know what gets built, when your team goes live, and who picks up the phone afterward.",
               },
             ].map((stat, idx) => {
               const Icon = stat.icon;
@@ -715,14 +713,16 @@ export default function Home() {
           className="rounded-[40px] bg-block-apricot p-10 sm:p-14 lg:p-16"
         >
           <p className="text-xl sm:text-2xl font-display font-normal text-ink-900 mb-5">
-            Why enterprises choose Macklemore:
+            Why leadership teams switch to Macklemore:
           </p>
           <h2 className="text-2xl sm:text-[32px] lg:text-[36px] font-display font-normal text-ink-900 leading-[1.3] tracking-[-0.02em] max-w-4xl mb-8">
-            Modern operations shouldn&apos;t run on disconnected spreadsheets and stalled approvals. We unite twelve purpose-built platforms, structured implementation, and managed support—giving leadership clear control without the friction of stitching vendors together.
+            Your teams shouldn&apos;t spend half their week chasing approvals in email, re-typing numbers between tools, or arguing over which spreadsheet is right. We configure working platforms around your exact rules, train the people who use them every day, and stay accountable after go-live—so technology actually pays off in faster execution and clearer control.
           </h2>
           <div className="text-xs sm:text-[13px] text-ink-700 mb-9 space-y-0.5">
-            <div className="font-medium text-ink-900">Macklemore Solutions</div>
-            <div>Enterprise Products, Implementation &amp; Managed Support</div>
+            <div className="font-medium text-ink-900">
+              Built for COOs, CFOs, CIOs &amp; Operations Leaders
+            </div>
+            <div>Fix one bottleneck first. Expand at your own pace.</div>
           </div>
           <Link
             to="/products"
@@ -751,7 +751,7 @@ export default function Home() {
           </div>
           <div className="p-10 sm:p-12 lg:p-14 flex flex-col justify-center items-start">
             <h2 className="text-2xl sm:text-[30px] lg:text-[34px] font-display font-normal text-ink-900 leading-[1.26] tracking-[-0.02em] mb-8">
-              See how BoardIntel, DocuSecure, and DataIQ bring boardroom oversight, contracts, and analytics into one clear view.
+              Walk into every board and leadership meeting prepared—not chasing last-minute attachments. BoardIntel, DocuSecure, and DataIQ keep your board packs, contracts, and live numbers accurate, permissioned, and ready when you need them.
             </h2>
             <Link
               to="/products/boardintel"
@@ -777,7 +777,7 @@ export default function Home() {
                 Product Suite
               </div>
               <h2 className="text-3xl lg:text-[36px] font-display font-normal text-ink-900 leading-[1.15] tracking-[-0.02em]">
-                Enterprise products built for execution
+                Pick the bottleneck slowing your team down—we have a platform built for it
               </h2>
             </div>
 
@@ -890,7 +890,7 @@ export default function Home() {
 
               <div className="space-y-6">
                 <p className="text-sm sm:text-[15px] text-slate-300 leading-relaxed">
-                  Every platform and implementation is organized around clear operational outcomes—not disconnected tools.
+                  You don&apos;t invest in software for its own sake—you invest to close deals faster, cut wasted hours, protect your business, and make sharper decisions.
                 </p>
                 <Link
                   to="/request-demo"
@@ -909,7 +909,7 @@ export default function Home() {
             {/* Right 2×2 Inverting Outcome Grid */}
             <div className="lg:col-span-8">
               <h2 className="text-3xl lg:text-[38px] font-display font-normal text-white leading-[1.15] tracking-[-0.025em] mb-8">
-                Four operational outcomes that guide every implementation.
+                Four real shifts you feel across your organization.
               </h2>
 
               <div className="grid sm:grid-cols-2 gap-4">
@@ -1174,7 +1174,7 @@ export default function Home() {
                 Implementation Approach
               </span>
               <h2 className="text-2xl sm:text-[30px] lg:text-[32px] font-display font-normal text-ink-900 leading-[1.26] tracking-[-0.02em]">
-                Structured delivery from discovery and live walkthrough through deployment, training, and ongoing support.
+                Most software projects stall after launch because nobody trains the team or supports the transition. We stay with you from discovery through live rollout, staff training, and everyday support.
               </h2>
             </div>
 
@@ -1286,10 +1286,10 @@ export default function Home() {
         >
           <div className="max-w-xl">
             <h2 className="text-3xl md:text-[36px] font-display font-normal text-midnight leading-tight tracking-[-0.02em] mb-2">
-              Ready to connect?
+              Tell us what&apos;s slowing your team down.
             </h2>
             <p className="text-sm sm:text-[15px] text-ink-700 leading-relaxed">
-              Speak with our solutions team to walk through the right platforms for your organization.
+              Book a 30-minute walkthrough tailored to your workflows—no generic sales deck, just the platforms that fit your priorities.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3 shrink-0">

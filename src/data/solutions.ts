@@ -32,10 +32,10 @@ export const SOLUTIONS: Solution[] = [
   {
     slug: "automation",
     name: "AI & Automation",
-    shortDesc: "Workflow orchestration, approvals & document processing",
+    shortDesc: "Take repetitive approvals and manual data entry off your team's plate",
     tagline: "Eliminate manual handoffs across core business workflows",
     heroSummary:
-      "Design, integrate, and govern practical workflow automation across finance, procurement, HR, and customer operations.",
+      "We map the bottlenecks stalling your finance, procurement, HR, and support teams, automate the repetitive handoffs, and keep human sign-off right where you need it.",
     isCoreBriefSolution: true,
     image:
       "https://images.unsplash.com/photo-1573164713988-8665fc963095?auto=format&fit=crop&w=1200&q=80",
@@ -112,10 +112,10 @@ export const SOLUTIONS: Solution[] = [
   {
     slug: "security",
     name: "Cybersecurity & Privacy",
-    shortDesc: "Identity, endpoints, data protection & recovery readiness",
+    shortDesc: "Protect your accounts, devices, contracts, and recovery plan",
     tagline: "Strengthen operational resilience across users, devices, and data",
     heroSummary:
-      "Partner-backed identity governance, endpoint visibility, document control, and recovery planning engineered for modern enterprises.",
+      "Stop worrying about unmanaged laptops, leaked files, or untested backups. We pair practical governance with partner-backed endpoint and identity protection so your business stays resilient.",
     isCoreBriefSolution: true,
     image:
       "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1200&q=80",
@@ -188,10 +188,10 @@ export const SOLUTIONS: Solution[] = [
   {
     slug: "cloud-infrastructure",
     name: "Cloud & IT Infrastructure",
-    shortDesc: "Resilient cloud architecture, networking & modernization",
+    shortDesc: "Replace fragile servers with reliable, scalable cloud foundations",
     tagline: "Reliable, scalable foundations for mission-critical systems",
     heroSummary:
-      "Plan, migrate, and modernize cloud and hybrid infrastructure to support enterprise workloads with predictable performance.",
+      "Keep critical applications fast and available as your team grows. We plan, migrate, and harden cloud and hybrid setups without disrupting daily work.",
     isCoreBriefSolution: true,
     image:
       "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1200&q=80",
@@ -259,10 +259,10 @@ export const SOLUTIONS: Solution[] = [
   {
     slug: "systems-integration",
     name: "Systems Integration",
-    shortDesc: "Connect ERP, CRM, field assets & operational APIs",
+    shortDesc: "Make your ERP, CRM, finance, and field tools talk cleanly",
     tagline: "Unite disconnected applications into one reliable data flow",
     heroSummary:
-      "Bridge legacy databases, SaaS platforms, payment gateways, and field tools so teams operate from consistent information.",
+      "Stop paying staff to copy CSVs between disconnected apps. We connect your existing systems so customer, order, inventory, and project data stays consistent everywhere.",
     isCoreBriefSolution: true,
     image:
       "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1200&q=80",
@@ -330,10 +330,10 @@ export const SOLUTIONS: Solution[] = [
   {
     slug: "digital-transformation",
     name: "Digital Transformation",
-    shortDesc: "Modernize customer journeys, portals & internal systems",
+    shortDesc: "Replace paper forms and silos with connected digital workflows",
     tagline: "Turn fragmented legacy routines into modern digital operations",
     heroSummary:
-      "Align leadership strategy, digital customer channels, and internal workflows to replace outdated paper and spreadsheet processes.",
+      "Move past strategy decks to working systems your staff actually use—connecting customer portals, internal approvals, and leadership reporting step by step.",
     isCoreBriefSolution: true,
     image:
       "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1200&q=80",
@@ -401,10 +401,10 @@ export const SOLUTIONS: Solution[] = [
   {
     slug: "managed-technology",
     name: "Managed Technology",
-    shortDesc: "Ongoing support, monitoring, updates & operational care",
+    shortDesc: "Keep your platforms healthy, updated, and supported after go-live",
     tagline: "Keep critical platforms dependable long after go-live",
     heroSummary:
-      "Structured post-deployment care, platform administration, monitoring, and periodic reviews so your systems stay healthy as teams grow.",
+      "Don't let software drift after launch. Our specialists handle user permissions, updates, monitoring, and quarterly tuning so your internal team stays focused on growth.",
     isCoreBriefSolution: true,
     image:
       "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=80",
@@ -472,10 +472,10 @@ export const SOLUTIONS: Solution[] = [
   {
     slug: "data-intelligence",
     name: "Data Intelligence",
-    shortDesc: "Consolidated dashboards, KPIs & executive reporting",
+    shortDesc: "Replace conflicting spreadsheets with live executive dashboards",
     tagline: "Turn scattered operational records into decision-ready insight",
     heroSummary:
-      "Unify finance, sales, fleet, HR, and project data into consistent executive dashboards and repeatable management scorecards.",
+      "Walk into weekly and quarterly reviews with one trusted version of the numbers—pulling finance, sales, fleet, and operations into clear scorecards.",
     isCoreBriefSolution: true,
     image:
       "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1200&q=80",
@@ -543,10 +543,10 @@ export const SOLUTIONS: Solution[] = [
   {
     slug: "advisory-implementation",
     name: "Advisory & Implementation",
-    shortDesc: "Discovery, architecture, deployment & adoption programs",
+    shortDesc: "Roll out new platforms on schedule—with staff actually adopting them",
     tagline: "Structured execution from initial scoping to live adoption",
     heroSummary:
-      "Partner with experienced business and technology specialists to scope, configure, deploy, and embed enterprise platforms properly.",
+      "Buying software is easy; getting teams to use it cleanly is the hard part. We scope requirements, migrate clean data, configure roles, and train your staff end to end.",
     isCoreBriefSolution: true,
     image:
       "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=1200&q=80",
@@ -614,10 +614,10 @@ export const SOLUTIONS: Solution[] = [
   {
     slug: "ai-education",
     name: "AI Education & Enablement",
-    shortDesc: "Executive & workforce AI literacy and safe adoption",
+    shortDesc: "Help your leaders and staff use AI safely in everyday work",
     tagline: "Equip leaders and teams to apply AI responsibly and effectively",
     heroSummary:
-      "Practical workshops and enablement programs designed to help leadership teams and staff adopt AI workflows with sound judgment.",
+      "Move your workforce past hype and risky guesswork with hands-on workshops and practical guidelines tailored to your operations, sales, HR, and leadership teams.",
     isCoreBriefSolution: false,
     image:
       "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=1200&q=80",

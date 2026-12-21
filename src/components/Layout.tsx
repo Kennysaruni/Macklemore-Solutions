@@ -279,8 +279,8 @@ export default function Layout() {
         </motion.div>
 
         {/* Wide Top Bar Row — pointer-events-none on row so transparent center never blocks notch */}
-        <div className="relative max-w-[1380px] mx-auto px-6 sm:px-10 lg:px-12">
-          <div className="relative flex items-center justify-between pt-5 pb-6 min-h-[84px] z-40 pointer-events-none">
+        <div className="relative max-w-[1380px] mx-auto px-4 sm:px-8 lg:px-12">
+          <div className="relative flex items-center justify-between py-3.5 lg:pt-5 lg:pb-6 min-h-[70px] lg:min-h-[84px] z-40 pointer-events-none">
             {/* Left: Brand Logo */}
             <Link
               to="/"
@@ -290,7 +290,7 @@ export default function Layout() {
               <img
                 src={macklemoreLogo}
                 alt="Macklemore Solutions"
-                className="h-14 sm:h-16 w-auto"
+                className="h-11 sm:h-12 lg:h-16 w-auto"
               />
             </Link>
 
@@ -326,11 +326,22 @@ export default function Layout() {
 
             {/* Mobile Controls */}
             <div className="flex lg:hidden items-center gap-2 pointer-events-auto">
+              <Link
+                to="/request-demo"
+                className="inline-flex items-center h-9 px-4 rounded-full bg-brand-crimson hover:bg-brand-crimson-hover text-white text-xs font-medium transition-colors whitespace-nowrap"
+              >
+                Demo
+              </Link>
               <button
                 type="button"
                 onClick={() => toggleMenu("search")}
                 aria-label="Search products"
-                className="w-10 h-10 rounded-full bg-surface-neutral text-ink-900 flex items-center justify-center cursor-pointer"
+                className={cn(
+                  "w-9 h-9 rounded-full flex items-center justify-center transition-colors cursor-pointer",
+                  activeMenu === "search"
+                    ? "bg-ink-900 text-white"
+                    : "bg-surface-neutral hover:bg-surface-mist text-ink-900"
+                )}
               >
                 <Search className="w-4 h-4 stroke-[1.75]" />
               </button>
@@ -343,12 +354,18 @@ export default function Layout() {
                     ? "Close navigation menu"
                     : "Open navigation menu"
                 }
-                className="w-10 h-10 rounded-full bg-surface-neutral text-ink-900 flex items-center justify-center cursor-pointer"
+                className="h-9 px-3.5 rounded-full bg-[#111317] hover:bg-brand-crimson text-white inline-flex items-center gap-1.5 text-xs font-medium transition-colors cursor-pointer"
               >
                 {mobileMenuOpen ? (
-                  <X className="w-5 h-5" />
+                  <>
+                    <X className="w-3.5 h-3.5" />
+                    <span>Close</span>
+                  </>
                 ) : (
-                  <Menu className="w-5 h-5" />
+                  <>
+                    <Menu className="w-3.5 h-3.5" />
+                    <span>Menu</span>
+                  </>
                 )}
               </button>
             </div>
@@ -372,7 +389,7 @@ export default function Layout() {
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.99 }}
                   transition={{ duration: 0.2, ease: EASE_OUT }}
-                  className="absolute top-[86px] inset-x-6 lg:inset-x-10 z-50 rounded-[24px] bg-white border border-slate-200 shadow-[0_30px_70px_-20px_rgba(10,17,40,0.22)] overflow-hidden"
+                  className="absolute top-[72px] lg:top-[86px] inset-x-3 sm:inset-x-6 lg:inset-x-10 z-50 rounded-[24px] bg-white border border-slate-200 shadow-[0_30px_70px_-20px_rgba(10,17,40,0.22)] overflow-hidden"
                 >
                   <NavDropdownPanel
                     activeMenu={activeMenu}
@@ -385,12 +402,6 @@ export default function Layout() {
             )}
           </AnimatePresence>
         </div>
-
-        <MobileNavDrawer
-          open={mobileMenuOpen && !showStickyNav}
-          onClose={() => setMobileMenuOpen(false)}
-          topClass="top-0"
-        />
       </header>
 
       {/* Scroll-Triggered Compact Sticky Header (Consistent Across ALL Pages) */}
@@ -482,23 +493,45 @@ export default function Layout() {
                 </Link>
               </div>
 
-              <button
-                type="button"
-                className="lg:hidden text-ink-900 hover:text-brand-crimson p-2 -mr-2 rounded-lg cursor-pointer"
-                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                aria-expanded={mobileMenuOpen}
-                aria-label={
-                  mobileMenuOpen
-                    ? "Close navigation menu"
-                    : "Open navigation menu"
-                }
-              >
-                {mobileMenuOpen ? (
-                  <X className="w-6 h-6" />
-                ) : (
-                  <Menu className="w-6 h-6" />
-                )}
-              </button>
+              <div className="flex lg:hidden items-center gap-2 shrink-0">
+                <Link
+                  to="/request-demo"
+                  className="hidden sm:inline-flex items-center h-9 px-4 rounded-full bg-brand-crimson hover:bg-brand-crimson-hover text-white text-xs font-medium whitespace-nowrap"
+                >
+                  Demo
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setMobileMenuOpen(true)}
+                  aria-label="Open search and menu"
+                  className="w-9 h-9 rounded-full bg-surface-neutral hover:bg-surface-mist text-ink-900 flex items-center justify-center cursor-pointer"
+                >
+                  <Search className="w-4 h-4 stroke-[1.75]" />
+                </button>
+                <button
+                  type="button"
+                  className="h-9 px-3.5 rounded-full bg-[#111317] hover:bg-brand-crimson text-white inline-flex items-center gap-1.5 text-xs font-medium transition-colors cursor-pointer"
+                  onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                  aria-expanded={mobileMenuOpen}
+                  aria-label={
+                    mobileMenuOpen
+                      ? "Close navigation menu"
+                      : "Open navigation menu"
+                  }
+                >
+                  {mobileMenuOpen ? (
+                    <>
+                      <X className="w-3.5 h-3.5" />
+                      <span>Close</span>
+                    </>
+                  ) : (
+                    <>
+                      <Menu className="w-3.5 h-3.5" />
+                      <span>Menu</span>
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
 
             <AnimatePresence>
@@ -535,13 +568,11 @@ export default function Layout() {
         )}
       </AnimatePresence>
 
-      {showStickyNav && (
-        <MobileNavDrawer
-          open={mobileMenuOpen}
-          onClose={() => setMobileMenuOpen(false)}
-          topClass="top-[68px]"
-        />
-      )}
+      {/* Single Unified Mobile Slide-Over Menu Drawer */}
+      <MobileNavDrawer
+        open={mobileMenuOpen}
+        onClose={() => setMobileMenuOpen(false)}
+      />
 
       {/* Main Content */}
       <main id="main-content" className="flex-1 flex flex-col">

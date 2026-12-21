@@ -148,7 +148,7 @@ const RAW_PRODUCTS: RawProduct[] = [
     category: "Enterprise Management",
     tagline: "Secure board governance and decision tracking",
     shortDescription:
-      "Centralize agendas, board packs, AI-assisted minutes, resolutions, and action tracking in one controlled workspace.",
+      "Run calmer, better-governed board meetings. Put agendas, board packs, AI-drafted minutes, and action follow-ups in one secure room so directors stay aligned and nothing slips between sessions.",
     menuDescription: "Agendas, AI minutes & governance",
     image:
       "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1200&q=80",
@@ -257,7 +257,7 @@ const RAW_PRODUCTS: RawProduct[] = [
     category: "Enterprise Management",
     tagline: "Connected workforce, HR, and onboarding operations",
     shortDescription:
-      "Manage recruitment, onboarding, employee records, leave, performance reviews, and payroll integrations from one hub.",
+      "Give HR and managers their week back. Handle hiring, onboarding, leave, employee files, and payroll sync in one clean system—without chasing signatures or scattered spreadsheets.",
     menuDescription: "HR, onboarding & performance",
     image:
       "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=80",
@@ -365,7 +365,7 @@ const RAW_PRODUCTS: RawProduct[] = [
     category: "Enterprise Management",
     tagline: "Unified procurement, inventory, projects, and reporting",
     shortDescription:
-      "Connect procurement, inventory control, finance integrations, project tracking, and operational reporting across departments.",
+      "See what you're buying, holding, and spending in real time. Connect procurement, inventory, projects, and finance so your operations team stops reconciling numbers by hand.",
     menuDescription: "Procurement, inventory & ops",
     image:
       "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80",
@@ -473,7 +473,7 @@ const RAW_PRODUCTS: RawProduct[] = [
     category: "Enterprise Management",
     tagline: "Controlled document access and contract workflows",
     shortDescription:
-      "Govern sensitive documents, contract review cycles, retention schedules, and electronic signature integrations.",
+      "Never lose track of a signed contract or approval again. Control who views sensitive files, move agreements cleanly to e-signature, and keep an audit-ready record automatically.",
     menuDescription: "Contracts, retention & access",
     image:
       "https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=1200&q=80",
@@ -583,7 +583,7 @@ const RAW_PRODUCTS: RawProduct[] = [
     category: "AI & Intelligence",
     tagline: "Intelligent workflow automation and enterprise integrations",
     shortDescription:
-      "Automate repetitive approvals, document processing, notifications, and cross-system handoffs across your business.",
+      "Stop letting routine approvals and paperwork stall in inboxes. Automate multi-step requests, document intake, and system handoffs so work keeps moving while you keep full control.",
     menuDescription: "Workflows, approvals & AI routing",
     image:
       "https://images.unsplash.com/photo-1573164713988-8665fc963095?auto=format&fit=crop&w=1200&q=80",
@@ -692,7 +692,7 @@ const RAW_PRODUCTS: RawProduct[] = [
     category: "AI & Intelligence",
     tagline: "Enterprise data integration, dashboards, and analytics",
     shortDescription:
-      "Unify operational data into executive dashboards, scheduled reports, and predictive insights for confident decisions.",
+      "End Monday-morning spreadsheet fire drills. Pull your sales, finance, and operations feeds into one live executive view so every leader works off the same trusted numbers.",
     menuDescription: "BI dashboards & predictive insights",
     image:
       "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1200&q=80",
@@ -800,7 +800,7 @@ const RAW_PRODUCTS: RawProduct[] = [
     category: "AI & Intelligence",
     tagline: "Omnichannel customer support with human escalation",
     shortDescription:
-      "Serve customers across web chat, WhatsApp, voice, and email using AI-assisted responses and seamless agent handoff.",
+      "Answer customer questions in seconds—day or night—across web chat, WhatsApp, and phone, while handing complex or sensitive conversations smoothly straight to your human team.",
     menuDescription: "Chat, WhatsApp & voice support",
     image:
       "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1200&q=80",
@@ -908,7 +908,7 @@ const RAW_PRODUCTS: RawProduct[] = [
     category: "AI & Intelligence",
     tagline: "Structured CRM, lead qualification, and forecasting",
     shortDescription:
-      "Turn prospects into pipeline with guided CRM, lead qualification, outreach automation, and revenue forecasting.",
+      "Stop letting warm leads go cold in personal inboxes. Capture, qualify, follow up, and forecast every opportunity in one pipeline so your sales team focuses on closing.",
     menuDescription: "CRM, pipeline & forecasting",
     image:
       "https://images.unsplash.com/photo-1552581234-26160f608093?auto=format&fit=crop&w=1200&q=80",
@@ -1019,7 +1019,7 @@ const RAW_PRODUCTS: RawProduct[] = [
     category: "Industry & Infrastructure",
     tagline: "Connected fleet tracking, safety, and asset analytics",
     shortDescription:
-      "Monitor vehicles, AI dashcam events, driver safety, preventive maintenance, and fleet utilization in real time.",
+      "Know where every vehicle is, how safely it's driven, and when it's due for service—before breakdowns, wasted fuel, or unsafe habits eat into your margins.",
     menuDescription: "Telematics, safety & maintenance",
     image:
       "https://images.unsplash.com/photo-1591419478162-a4dd21b7ec0a?auto=format&fit=crop&w=1200&q=80",
@@ -1128,7 +1128,7 @@ const RAW_PRODUCTS: RawProduct[] = [
     category: "Industry & Infrastructure",
     tagline: "End-to-end construction project and site management",
     shortDescription:
-      "Coordinate project schedules, budgets, procurement, daily site reports, and contractor management in one platform.",
+      "Keep every site on schedule and inside budget. Connect daily field reports, material requests, and subcontractor approvals straight to head office before overruns happen.",
     menuDescription: "Schedules, budgets & site control",
     image:
       "https://images.unsplash.com/photo-1587582423116-ec07293f0395?auto=format&fit=crop&w=1200&q=80",
@@ -1236,7 +1236,7 @@ const RAW_PRODUCTS: RawProduct[] = [
     category: "Industry & Infrastructure",
     tagline: "Identity, endpoint protection, monitoring, and recovery",
     shortDescription:
-      "Strengthen identity governance, endpoint security, threat monitoring, data protection, and recovery with qualified partners.",
+      "Protect your staff, laptops, cloud accounts, and critical backups with partner-backed monitoring and clear recovery plans—so a single click doesn't halt your business.",
     menuDescription: "Identity, endpoints & monitoring",
     image:
       "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1200&q=80",
@@ -1344,7 +1344,7 @@ const RAW_PRODUCTS: RawProduct[] = [
     category: "Industry & Infrastructure",
     tagline: "Integrated websites, CMS, CRM, booking, and commerce",
     shortDescription:
-      "Launch fast business websites connected directly to CMS, CRM, lead capture, bookings, commerce, and analytics.",
+      "Turn your website into a working growth engine. Update pages without waiting on developers while routing every inquiry, booking, and order straight into your sales and operations.",
     menuDescription: "Websites, CMS, booking & commerce",
     image:
       "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1200&q=80",

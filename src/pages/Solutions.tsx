@@ -60,10 +60,10 @@ export default function Solutions() {
                 Technology Delivery &amp; Solutions
               </span>
               <h1 className="text-4xl md:text-5xl font-display font-normal text-ink-900 leading-[1.08] tracking-[-0.025em]">
-                End-to-end delivery from strategy through ongoing care
+                Software only creates value when your team actually uses it
               </h1>
               <p className="text-base sm:text-lg text-ink-500 leading-relaxed max-w-2xl">
-                Software alone doesn&apos;t transform operations. Macklemore pairs twelve purpose-built platforms with eight disciplined delivery practices so implementations land cleanly and stay dependable.
+                Most deployments fail between purchase and daily adoption. Our eight delivery practices connect your systems, train your people, and stay accountable long after go-live.
               </p>
             </motion.div>
 

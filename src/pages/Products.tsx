@@ -55,7 +55,7 @@ export default function Products() {
                 Enterprise Product Suite
               </h1>
               <p className="text-base sm:text-lg text-ink-500 leading-relaxed">
-                Twelve focused platforms across governance, automation, intelligence, and industry operations—available individually or integrated together.
+                Start with the one bottleneck costing your team the most time—or connect multiple platforms as you grow.
               </p>
             </div>
 
@@ -229,10 +229,10 @@ export default function Products() {
           <div className="rounded-[32px] bg-midnight livera-crosshair-bg text-white px-8 py-12 md:px-14 md:py-14 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
             <div className="max-w-xl">
               <h2 className="text-2xl md:text-[32px] font-display font-normal text-white leading-tight mb-2">
-                Unsure which products fit your workflows?
+                Not sure which platform fixes your bottleneck first?
               </h2>
               <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
-                Share your priorities with our solutions team for a tailored walkthrough and roadmap.
+                Tell us what&apos;s slowing your team down—we&apos;ll show you only the platforms that fit your workflow.
               </p>
             </div>
             <Link

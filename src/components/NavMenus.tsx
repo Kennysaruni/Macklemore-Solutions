@@ -1,8 +1,10 @@
 import { Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "motion/react";
-import { X, ArrowRight, ChevronDown, Search } from "lucide-react";
+import { X, ArrowRight, ChevronDown, Search, Mail, Phone } from "lucide-react";
 import { useState, useEffect, useRef, useMemo, ReactNode } from "react";
 import { cn } from "@/src/lib/utils";
+import macklemoreLogo from "@/src/assets/macklemorelogo.png";
+import { ProductIcon } from "./ProductIcon";
 import {
   PRODUCT_CATEGORIES,
   getProductsByCategory,
@@ -147,7 +149,7 @@ export function NavDropdownPanel({
   }, [searchQuery]);
 
   return (
-    <div className="relative p-7 sm:p-9">
+    <div className="relative p-5 sm:p-9">
       <button
         type="button"
         onClick={onClose}
@@ -184,7 +186,7 @@ export function NavDropdownPanel({
             />
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
             {searchResults.length > 0 ? (
               searchResults.map((product) => (
                 <Link
@@ -474,40 +476,54 @@ export function NavDropdownPanel({
   );
 }
 
+type MobileAccordionKey =
+  | "products"
+  | "solutions"
+  | "industries"
+  | "insights"
+  | "company"
+  | null;
+
 const MobileNavSection = ({
   title,
+  isOpen,
+  onToggle,
   children,
 }: {
   title: string;
+  isOpen: boolean;
+  onToggle: () => void;
   children: ReactNode;
 }) => {
-  const [isOpen, setIsOpen] = useState(false);
   return (
-    <div className="border-b border-slate-100 py-2 last:border-0">
+    <div className="border-b border-slate-100 last:border-0">
       <button
         type="button"
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={onToggle}
         aria-expanded={isOpen}
-        className="w-full flex items-center justify-between text-[15px] text-ink-900 font-medium py-2.5"
+        className={cn(
+          "w-full flex items-center justify-between font-display text-[17px] font-normal py-4 transition-colors cursor-pointer",
+          isOpen ? "text-brand-crimson" : "text-ink-900 hover:text-brand-crimson"
+        )}
       >
-        {title}
+        <span>{title}</span>
         <ChevronDown
           className={cn(
-            "w-4 h-4 text-slate-400 transition-transform duration-200",
-            isOpen ? "rotate-180 text-brand-crimson" : ""
+            "w-4 h-4 transition-transform duration-200 shrink-0",
+            isOpen ? "rotate-180 text-brand-crimson" : "text-slate-400"
           )}
         />
       </button>
-      <AnimatePresence>
+      <AnimatePresence initial={false}>
         {isOpen && (
           <motion.div
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.2, ease: EASE_OUT }}
+            transition={{ duration: 0.22, ease: EASE_OUT }}
             className="overflow-hidden"
           >
-            <div className="pt-1 pb-4 pl-2 space-y-2.5">{children}</div>
+            <div className="pt-1 pb-5 space-y-3">{children}</div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -521,154 +537,408 @@ interface MobileNavDrawerProps {
   topClass?: string;
 }
 
-export function MobileNavDrawer({
-  open,
-  onClose,
-  topClass = "top-[68px]",
-}: MobileNavDrawerProps) {
+export function MobileNavDrawer({ open, onClose }: MobileNavDrawerProps) {
+  const [openSection, setOpenSection] = useState<MobileAccordionKey>(null);
+  const [query, setQuery] = useState("");
+
+  useEffect(() => {
+    if (!open) {
+      setQuery("");
+      setOpenSection(null);
+    }
+  }, [open]);
+
+  const toggleSection = (key: Exclude<MobileAccordionKey, null>) => {
+    setOpenSection((prev) => (prev === key ? null : key));
+  };
+
+  const trimmed = query.trim().toLowerCase();
+
+  const matchingProducts = useMemo(() => {
+    if (!trimmed) return [];
+    return PRODUCTS.filter(
+      (p) =>
+        p.name.toLowerCase().includes(trimmed) ||
+        p.category.toLowerCase().includes(trimmed) ||
+        p.menuDescription.toLowerCase().includes(trimmed)
+    );
+  }, [trimmed]);
+
+  const matchingSolutions = useMemo(() => {
+    if (!trimmed) return [];
+    return SOLUTIONS.filter(
+      (s) =>
+        s.name.toLowerCase().includes(trimmed) ||
+        s.shortDesc.toLowerCase().includes(trimmed)
+    );
+  }, [trimmed]);
+
+  const matchingIndustries = useMemo(() => {
+    if (!trimmed) return [];
+    return INDUSTRIES_DATA.filter((i) =>
+      i.name.toLowerCase().includes(trimmed)
+    );
+  }, [trimmed]);
+
+  const hasMatches =
+    matchingProducts.length > 0 ||
+    matchingSolutions.length > 0 ||
+    matchingIndustries.length > 0;
+
   return (
     <AnimatePresence>
       {open && (
-        <motion.div
-          initial={{ opacity: 0, y: -6 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -6 }}
-          transition={{ duration: 0.2, ease: EASE_OUT }}
-          className={cn(
-            "fixed inset-x-0 bottom-0 z-50 bg-white px-6 py-6 pb-20 lg:hidden overflow-y-auto border-t border-slate-100",
-            topClass
-          )}
-        >
-          {topClass === "top-0" && (
-            <div className="flex items-center justify-between pb-4 mb-2 border-b border-slate-100">
-              <span className="text-sm font-medium text-ink-900">Menu</span>
+        <>
+          {/* Dimmed Blurred Backdrop */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            onClick={onClose}
+            className="fixed inset-0 z-[60] bg-midnight/45 backdrop-blur-[3px] lg:hidden"
+          />
+
+          {/* Right-Side Slide-Over Drawer */}
+          <motion.aside
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mobile navigation menu"
+            initial={{ x: "100%" }}
+            animate={{ x: 0 }}
+            exit={{ x: "100%" }}
+            transition={{ duration: 0.28, ease: EASE_OUT }}
+            className="fixed inset-y-0 right-0 z-[70] w-full max-w-[400px] bg-white shadow-[0_24px_80px_-16px_rgba(10,17,40,0.35)] flex flex-col lg:hidden"
+          >
+            {/* Dark Brand Header echoing Desktop Sculpted Notch */}
+            <div className="bg-[#111317] px-5 py-4 flex items-center justify-between shrink-0">
+              <Link
+                to="/"
+                onClick={onClose}
+                className="bg-white rounded-xl px-3 py-1.5 inline-flex items-center"
+              >
+                <img
+                  src={macklemoreLogo}
+                  alt="Macklemore Solutions"
+                  className="h-7 w-auto"
+                />
+              </Link>
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Close navigation menu"
-                className="w-9 h-9 rounded-full bg-surface-neutral text-ink-900 flex items-center justify-center"
+                className="w-9 h-9 rounded-full bg-white/10 hover:bg-brand-crimson text-white flex items-center justify-center transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
-          )}
-          <div className="flex flex-col">
-            <MobileNavSection title="Products">
-              <Link
-                to="/products"
-                onClick={onClose}
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-crimson mb-2"
-              >
-                View all 12 products <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-              {PRODUCT_CATEGORIES.map((category) => (
-                <div key={category} className="space-y-1.5 pt-2">
-                  <div className="text-[11px] font-medium uppercase tracking-[0.12em] text-ink-500">
-                    {category}
-                  </div>
-                  <ul className="space-y-2 pl-1">
-                    {getProductsByCategory(category).map((product) => (
-                      <li key={product.slug}>
-                        <Link
-                          to={`/products/${product.slug}`}
-                          onClick={onClose}
-                          className="text-[15px] font-normal text-ink-900 hover:text-brand-crimson block"
-                        >
-                          {product.name}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
+
+            {/* Integrated Search Bar */}
+            <div className="px-5 pt-4 pb-3 border-b border-slate-100 shrink-0">
+              <div className="relative">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search products, solutions, industries..."
+                  aria-label="Search site"
+                  className="w-full pl-10 pr-9 py-2.5 rounded-full bg-surface-neutral border border-slate-200 text-sm text-ink-900 placeholder:text-slate-400 focus:border-brand-crimson focus:bg-white focus:outline-none transition-colors"
+                />
+                {query && (
+                  <button
+                    type="button"
+                    onClick={() => setQuery("")}
+                    aria-label="Clear search"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-ink-900 cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Scrollable Navigation Content */}
+            <div className="flex-1 overflow-y-auto px-5 py-2">
+              {trimmed ? (
+                <div className="py-3 space-y-5">
+                  {!hasMatches && (
+                    <p className="text-sm text-ink-500 text-center py-8">
+                      No results matched &ldquo;{query}&rdquo;.
+                    </p>
+                  )}
+
+                  {matchingProducts.length > 0 && (
+                    <div className="space-y-2">
+                      <div className="text-[11px] font-medium uppercase tracking-[0.12em] text-ink-500">
+                        Products
+                      </div>
+                      <div className="space-y-1">
+                        {matchingProducts.map((p) => (
+                          <Link
+                            key={p.slug}
+                            to={`/products/${p.slug}`}
+                            onClick={onClose}
+                            className="flex items-start gap-3 p-2.5 -mx-2 rounded-xl hover:bg-surface-neutral transition-colors"
+                          >
+                            <ProductIcon
+                              name={p.iconName}
+                              className="w-4 h-4 text-brand-crimson shrink-0 mt-0.5"
+                            />
+                            <div>
+                              <div className="text-sm font-medium text-ink-900">
+                                {p.name}
+                              </div>
+                              <div className="text-xs text-ink-500">
+                                {p.menuDescription}
+                              </div>
+                            </div>
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {matchingSolutions.length > 0 && (
+                    <div className="space-y-2">
+                      <div className="text-[11px] font-medium uppercase tracking-[0.12em] text-ink-500">
+                        Solutions
+                      </div>
+                      <div className="space-y-1">
+                        {matchingSolutions.map((s) => (
+                          <Link
+                            key={s.slug}
+                            to={`/solutions/${s.slug}`}
+                            onClick={onClose}
+                            className="block p-2.5 -mx-2 rounded-xl hover:bg-surface-neutral transition-colors"
+                          >
+                            <div className="text-sm font-medium text-ink-900">
+                              {s.name}
+                            </div>
+                            <div className="text-xs text-ink-500">
+                              {s.shortDesc}
+                            </div>
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {matchingIndustries.length > 0 && (
+                    <div className="space-y-2">
+                      <div className="text-[11px] font-medium uppercase tracking-[0.12em] text-ink-500">
+                        Industries
+                      </div>
+                      <div className="flex flex-col space-y-1">
+                        {matchingIndustries.map((i) => (
+                          <Link
+                            key={i.slug}
+                            to={`/industries/${i.slug}`}
+                            onClick={onClose}
+                            className="p-2.5 -mx-2 rounded-xl hover:bg-surface-neutral text-sm font-medium text-ink-900 transition-colors"
+                          >
+                            {i.name}
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
-              ))}
-            </MobileNavSection>
-
-            <MobileNavSection title="Solutions">
-              <ul className="space-y-2.5">
-                {SOLUTIONS_LINKS.map((item) => (
-                  <li key={item.to}>
+              ) : (
+                <nav aria-label="Mobile menu" className="flex flex-col">
+                  <MobileNavSection
+                    title="Products"
+                    isOpen={openSection === "products"}
+                    onToggle={() => toggleSection("products")}
+                  >
                     <Link
-                      to={item.to}
+                      to="/products"
                       onClick={onClose}
-                      className="text-[15px] font-normal text-ink-900 hover:text-brand-crimson block"
+                      className="inline-flex items-center gap-1.5 text-xs font-medium text-brand-crimson hover:underline"
                     >
-                      {item.label}
+                      View all 12 products <ArrowRight className="w-3.5 h-3.5" />
                     </Link>
-                  </li>
-                ))}
-              </ul>
-            </MobileNavSection>
+                    {PRODUCT_CATEGORIES.map((category) => (
+                      <div key={category} className="space-y-1.5 pt-2">
+                        <div className="text-[10px] font-medium uppercase tracking-[0.12em] text-ink-500">
+                          {category}
+                        </div>
+                        <div className="space-y-0.5">
+                          {getProductsByCategory(category).map((product) => (
+                            <Link
+                              key={product.slug}
+                              to={`/products/${product.slug}`}
+                              onClick={onClose}
+                              className="flex items-start gap-3 px-2.5 py-2 -mx-2 rounded-xl hover:bg-surface-neutral transition-colors"
+                            >
+                              <ProductIcon
+                                name={product.iconName}
+                                className="w-4 h-4 text-brand-crimson shrink-0 mt-0.5"
+                              />
+                              <div>
+                                <div className="text-sm font-medium text-ink-900 leading-snug">
+                                  {product.name}
+                                </div>
+                                <div className="text-[11px] text-ink-500 leading-snug">
+                                  {product.menuDescription}
+                                </div>
+                              </div>
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </MobileNavSection>
 
-            <div className="border-b border-slate-100 py-4">
-              <Link
-                to="/industries"
-                onClick={onClose}
-                className="text-[15px] text-ink-900 font-medium block"
-              >
-                Industries
-              </Link>
+                  <MobileNavSection
+                    title="Solutions"
+                    isOpen={openSection === "solutions"}
+                    onToggle={() => toggleSection("solutions")}
+                  >
+                    <Link
+                      to="/solutions"
+                      onClick={onClose}
+                      className="inline-flex items-center gap-1.5 text-xs font-medium text-brand-crimson hover:underline"
+                    >
+                      View all solutions <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                    <div className="space-y-0.5">
+                      {SOLUTIONS_LINKS.map((item) => (
+                        <Link
+                          key={item.to}
+                          to={item.to}
+                          onClick={onClose}
+                          className="block px-2.5 py-2 -mx-2 rounded-xl hover:bg-surface-neutral transition-colors"
+                        >
+                          <div className="text-sm font-medium text-ink-900 leading-snug">
+                            {item.label}
+                          </div>
+                          <div className="text-[11px] text-ink-500 leading-snug">
+                            {item.desc}
+                          </div>
+                        </Link>
+                      ))}
+                    </div>
+                  </MobileNavSection>
+
+                  <MobileNavSection
+                    title="Industries"
+                    isOpen={openSection === "industries"}
+                    onToggle={() => toggleSection("industries")}
+                  >
+                    <Link
+                      to="/industries"
+                      onClick={onClose}
+                      className="inline-flex items-center gap-1.5 text-xs font-medium text-brand-crimson hover:underline"
+                    >
+                      View all 10 industries{" "}
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                    <div className="grid grid-cols-2 gap-1.5 pt-1">
+                      {INDUSTRIES_DATA.map((ind) => (
+                        <Link
+                          key={ind.slug}
+                          to={`/industries/${ind.slug}`}
+                          onClick={onClose}
+                          className="px-3 py-2 rounded-xl bg-surface-neutral/70 hover:bg-surface-mist text-xs font-medium text-ink-900 transition-colors"
+                        >
+                          {ind.name}
+                        </Link>
+                      ))}
+                    </div>
+                  </MobileNavSection>
+
+                  <MobileNavSection
+                    title="Insights & Resources"
+                    isOpen={openSection === "insights"}
+                    onToggle={() => toggleSection("insights")}
+                  >
+                    <div className="space-y-0.5">
+                      {INSIGHTS_LINKS.map((item) => (
+                        <Link
+                          key={item.to}
+                          to={item.to}
+                          onClick={onClose}
+                          className="block px-2.5 py-2 -mx-2 rounded-xl hover:bg-surface-neutral transition-colors"
+                        >
+                          <div className="text-sm font-medium text-ink-900 leading-snug">
+                            {item.label}
+                          </div>
+                          <div className="text-[11px] text-ink-500 leading-snug">
+                            {item.desc}
+                          </div>
+                        </Link>
+                      ))}
+                    </div>
+                  </MobileNavSection>
+
+                  <MobileNavSection
+                    title="Company"
+                    isOpen={openSection === "company"}
+                    onToggle={() => toggleSection("company")}
+                  >
+                    <div className="grid grid-cols-2 gap-1.5">
+                      {COMPANY_LINKS.map((item) => (
+                        <Link
+                          key={item.to}
+                          to={item.to}
+                          onClick={onClose}
+                          className="px-3 py-2.5 rounded-xl bg-surface-neutral/70 hover:bg-surface-mist text-xs font-medium text-ink-900 transition-colors"
+                        >
+                          {item.label}
+                        </Link>
+                      ))}
+                    </div>
+                  </MobileNavSection>
+                </nav>
+              )}
             </div>
 
-            <MobileNavSection title="Insights and Resources">
-              <ul className="space-y-2.5">
-                {INSIGHTS_LINKS.map((item) => (
-                  <li key={item.to}>
-                    <Link
-                      to={item.to}
-                      onClick={onClose}
-                      className="text-[15px] font-normal text-ink-900 hover:text-brand-crimson block"
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </MobileNavSection>
-
-            <MobileNavSection title="Company">
-              <ul className="space-y-2.5">
-                {COMPANY_LINKS.map((item) => (
-                  <li key={item.to}>
-                    <Link
-                      to={item.to}
-                      onClick={onClose}
-                      className="text-[15px] font-normal text-ink-900 hover:text-brand-crimson block"
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </MobileNavSection>
-          </div>
-
-          <div className="mt-8 space-y-2.5">
-            <Link
-              to="/request-demo"
-              onClick={onClose}
-              className="flex w-full py-3.5 rounded-full bg-brand-crimson hover:bg-brand-crimson-hover text-white items-center justify-center gap-2 font-medium text-sm"
-            >
-              Schedule a Demo
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-            <div className="grid grid-cols-2 gap-2.5">
+            {/* Pinned Bottom Action & Contact Strip */}
+            <div className="px-5 py-4 border-t border-slate-200 bg-surface-neutral/70 space-y-2.5 shrink-0">
               <Link
-                to="/deal-room"
+                to="/request-demo"
                 onClick={onClose}
-                className="block py-3 rounded-full bg-[#3C3C3C] text-white text-center font-medium text-sm"
+                className="flex w-full py-3 rounded-full bg-brand-crimson hover:bg-brand-crimson-hover text-white items-center justify-center gap-2 font-medium text-sm transition-colors"
               >
-                Deal Room
+                Schedule a Demo
+                <ArrowRight className="w-4 h-4" />
               </Link>
-              <Link
-                to="/contact"
-                onClick={onClose}
-                className="block py-3 rounded-full bg-surface-neutral text-ink-900 text-center font-medium text-sm"
-              >
-                Contact
-              </Link>
+              <div className="grid grid-cols-2 gap-2">
+                <Link
+                  to="/deal-room"
+                  onClick={onClose}
+                  className="block py-2.5 rounded-full bg-[#111317] hover:bg-ink-900 text-white text-center font-medium text-xs transition-colors"
+                >
+                  Deal Room
+                </Link>
+                <Link
+                  to="/contact"
+                  onClick={onClose}
+                  className="block py-2.5 rounded-full bg-white border border-slate-200 hover:border-ink-900 text-ink-900 text-center font-medium text-xs transition-colors"
+                >
+                  Contact
+                </Link>
+              </div>
+              <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 pt-1 text-[11px] text-ink-500">
+                <a
+                  href="mailto:info@macklemoresolutions.com"
+                  className="inline-flex items-center gap-1 hover:text-brand-crimson transition-colors"
+                >
+                  <Mail className="w-3 h-3" />
+                  Email
+                </a>
+                <a
+                  href="tel:+19016082508"
+                  className="inline-flex items-center gap-1 hover:text-brand-crimson transition-colors"
+                >
+                  <Phone className="w-3 h-3" />
+                  +1 (901) 608-2508
+                </a>
+              </div>
             </div>
-          </div>
-        </motion.div>
+          </motion.aside>
+        </>
       )}
     </AnimatePresence>
   );
