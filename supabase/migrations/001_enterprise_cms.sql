@@ -1,6 +1,5 @@
 -- Macklemore Solutions Enterprise CMS & Conversion Pipeline Migration
--- Run this script in your Supabase SQL Editor to enable live CMS management for
--- products, structured demo request routing, and global scheduling settings.
+-- Applied to Supabase project gzgvprwyzjozxcypuede (macklemore-solutions-backend)
 
 -- 1. Products Catalogue (CMS-managed product templates & governance toggles)
 CREATE TABLE IF NOT EXISTS public.products (
@@ -68,48 +67,103 @@ CREATE TABLE IF NOT EXISTS public.site_settings (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+-- Query Performance Indexes
+CREATE INDEX IF NOT EXISTS idx_products_sort_order ON public.products (sort_order);
+CREATE INDEX IF NOT EXISTS idx_demo_requests_created_at ON public.demo_requests (created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_demo_requests_status ON public.demo_requests (status);
+
+-- Explicit Data API Role Grants
+GRANT SELECT ON public.products, public.site_settings TO anon, authenticated;
+GRANT INSERT ON public.demo_requests TO anon, authenticated;
+GRANT ALL ON public.products, public.demo_requests, public.site_settings TO authenticated;
+
 -- Enable Row Level Security (RLS)
 ALTER TABLE public.products ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.demo_requests ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.site_settings ENABLE ROW LEVEL SECURITY;
 
--- Public read access to products & site settings
+-- Policies for public.products
 DROP POLICY IF EXISTS "Public read products" ON public.products;
 CREATE POLICY "Public read products"
   ON public.products FOR SELECT
+  TO anon, authenticated
   USING (true);
 
+DROP POLICY IF EXISTS "Authenticated manage products" ON public.products;
+DROP POLICY IF EXISTS "Authenticated insert products" ON public.products;
+CREATE POLICY "Authenticated insert products"
+  ON public.products FOR INSERT
+  TO authenticated
+  WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Authenticated update products" ON public.products;
+CREATE POLICY "Authenticated update products"
+  ON public.products FOR UPDATE
+  TO authenticated
+  USING (true)
+  WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Authenticated delete products" ON public.products;
+CREATE POLICY "Authenticated delete products"
+  ON public.products FOR DELETE
+  TO authenticated
+  USING (true);
+
+-- Policies for public.site_settings
 DROP POLICY IF EXISTS "Public read site_settings" ON public.site_settings;
 CREATE POLICY "Public read site_settings"
   ON public.site_settings FOR SELECT
+  TO anon, authenticated
   USING (true);
 
--- Public lead submission to demo_requests
+DROP POLICY IF EXISTS "Authenticated manage site_settings" ON public.site_settings;
+DROP POLICY IF EXISTS "Authenticated insert site_settings" ON public.site_settings;
+CREATE POLICY "Authenticated insert site_settings"
+  ON public.site_settings FOR INSERT
+  TO authenticated
+  WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Authenticated update site_settings" ON public.site_settings;
+CREATE POLICY "Authenticated update site_settings"
+  ON public.site_settings FOR UPDATE
+  TO authenticated
+  USING (true)
+  WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Authenticated delete site_settings" ON public.site_settings;
+CREATE POLICY "Authenticated delete site_settings"
+  ON public.site_settings FOR DELETE
+  TO authenticated
+  USING (true);
+
+-- Policies for public.demo_requests
 DROP POLICY IF EXISTS "Public insert demo_requests" ON public.demo_requests;
 CREATE POLICY "Public insert demo_requests"
   ON public.demo_requests FOR INSERT
+  TO anon, authenticated
   WITH CHECK (true);
 
--- Authenticated admin full access
-DROP POLICY IF EXISTS "Authenticated manage products" ON public.products;
-CREATE POLICY "Authenticated manage products"
-  ON public.products FOR ALL
-  USING (auth.role() = 'authenticated')
-  WITH CHECK (auth.role() = 'authenticated');
-
 DROP POLICY IF EXISTS "Authenticated manage demo_requests" ON public.demo_requests;
-CREATE POLICY "Authenticated manage demo_requests"
-  ON public.demo_requests FOR ALL
-  USING (auth.role() = 'authenticated')
-  WITH CHECK (auth.role() = 'authenticated');
+DROP POLICY IF EXISTS "Authenticated select demo_requests" ON public.demo_requests;
+CREATE POLICY "Authenticated select demo_requests"
+  ON public.demo_requests FOR SELECT
+  TO authenticated
+  USING (true);
 
-DROP POLICY IF EXISTS "Authenticated manage site_settings" ON public.site_settings;
-CREATE POLICY "Authenticated manage site_settings"
-  ON public.site_settings FOR ALL
-  USING (auth.role() = 'authenticated')
-  WITH CHECK (auth.role() = 'authenticated');
+DROP POLICY IF EXISTS "Authenticated update demo_requests" ON public.demo_requests;
+CREATE POLICY "Authenticated update demo_requests"
+  ON public.demo_requests FOR UPDATE
+  TO authenticated
+  USING (true)
+  WITH CHECK (true);
 
--- Optional seed placeholder for scheduling URL (leave empty until connected)
+DROP POLICY IF EXISTS "Authenticated delete demo_requests" ON public.demo_requests;
+CREATE POLICY "Authenticated delete demo_requests"
+  ON public.demo_requests FOR DELETE
+  TO authenticated
+  USING (true);
+
+-- Seed placeholder for scheduling URL (leave empty until connected)
 INSERT INTO public.site_settings (key, value)
 VALUES ('scheduling_url', '')
 ON CONFLICT (key) DO NOTHING;

@@ -1,184 +1,222 @@
-import { Link } from 'react-router-dom';
-import { useJobs, useTeam, useBlogs, useCaseStudies, useProducts } from '../../context/DataContext';
+import { Link } from "react-router-dom";
+import {
+  useJobs,
+  useTeam,
+  useBlogs,
+  useCaseStudies,
+  useEGuides,
+  usePlaybooks,
+  usePartners,
+  useProducts,
+} from "../../context/DataContext";
 import {
   UserPlus,
   Users,
   FileText,
   Briefcase,
   Layers,
+  BookOpen,
+  LayoutTemplate,
+  Handshake,
+  MessageSquare,
   ArrowRight,
   ExternalLink,
-  Plus
-} from 'lucide-react';
+  Plus,
+} from "lucide-react";
 
 export default function AdminDashboard() {
   const { jobs } = useJobs();
   const { team } = useTeam();
   const { blogs } = useBlogs();
   const { caseStudies } = useCaseStudies();
+  const { eguides } = useEGuides();
+  const { playbooks } = usePlaybooks();
+  const { partners } = usePartners();
   const { products, productsSource } = useProducts();
 
-  const activeJobs = jobs.filter(j => j.is_active).length;
+  const activeJobs = jobs.filter((j) => j.is_active).length;
+
+  const cards = [
+    {
+      label: "Product Suite",
+      value: `${products.length}`,
+      caption:
+        productsSource === "supabase"
+          ? "Synced with Supabase CMS"
+          : "Using built-in fallback catalogue",
+      href: "/admin/products",
+      linkText: "Manage Products",
+      icon: Layers,
+      surface: "bg-block-aqua/65",
+    },
+    {
+      label: "Blog & Insights",
+      value: `${blogs.length}`,
+      caption: "Live articles & thought leadership",
+      href: "/admin/blog",
+      linkText: "Manage Blog",
+      icon: FileText,
+      surface: "bg-white border border-slate-200/80",
+    },
+    {
+      label: "Case Studies",
+      value: `${caseStudies.length}`,
+      caption: "Approved transformation stories",
+      href: "/admin/case-studies",
+      linkText: "Manage Case Studies",
+      icon: Briefcase,
+      surface: "bg-white border border-slate-200/80",
+    },
+    {
+      label: "E-Guides",
+      value: `${eguides.length}`,
+      caption: "Reference whitepapers & guides",
+      href: "/admin/eguides",
+      linkText: "Manage E-Guides",
+      icon: BookOpen,
+      surface: "bg-block-apricot/65",
+    },
+    {
+      label: "AI Playbooks",
+      value: `${playbooks.length}`,
+      caption: "Rollout frameworks by team",
+      href: "/admin/playbooks",
+      linkText: "Manage Playbooks",
+      icon: LayoutTemplate,
+      surface: "bg-block-champagne/65",
+    },
+    {
+      label: "Leadership & Team",
+      value: `${team.length}`,
+      caption: "Profiles published on About page",
+      href: "/admin/team",
+      linkText: "Manage Team",
+      icon: Users,
+      surface: "bg-white border border-slate-200/80",
+    },
+    {
+      label: "Ecosystem Partners",
+      value: `${partners.length}`,
+      caption: "Approved technology partner logos",
+      href: "/admin/partners",
+      linkText: "Manage Partners",
+      icon: Handshake,
+      surface: "bg-white border border-slate-200/80",
+    },
+    {
+      label: "Job Openings",
+      value: `${jobs.length}`,
+      caption: `${activeJobs} currently active on Careers`,
+      href: "/admin/jobs",
+      linkText: "Manage Openings",
+      icon: UserPlus,
+      surface: "bg-block-sky/65",
+    },
+  ];
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-display font-bold text-slate-900 mb-1">
-            Welcome to the Admin Portal
+      {/* Executive Welcome Hero Card */}
+      <div className="rounded-[32px] bg-midnight livera-crosshair-bg text-white p-7 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div className="space-y-2 max-w-xl">
+          <span className="text-xs font-medium text-red-400 block">
+            Executive CMS Overview
+          </span>
+          <h2 className="text-2xl sm:text-3xl font-display font-normal leading-tight">
+            Macklemore Solutions Admin Workspace
           </h2>
-          <p className="text-slate-600 text-sm">
-            Manage your site content, team, case studies, and career openings.
+          <p className="text-sm text-slate-300 leading-relaxed">
+            Author content with live previews, verify uploaded media automatically, manage product CTAs, and track demo leads from one place.
           </p>
         </div>
-        <div className="flex items-center gap-3">
+
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <Link
-            to="/careers/positions"
-            target="_blank"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white border border-slate-200 text-slate-700 hover:text-brand-blue hover:bg-slate-50 transition-colors text-sm font-medium shadow-xs"
+            to="/admin/blog"
+            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-brand-crimson hover:bg-brand-crimson-hover text-white text-xs font-medium transition-colors"
           >
-            <span>Live Careers Page</span>
-            <ExternalLink className="w-3.5 h-3.5" />
+            <Plus className="w-3.5 h-3.5" />
+            New Blog Post
           </Link>
           <Link
-            to="/admin/jobs"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-brand-blue text-white hover:bg-brand-blue-hover transition-colors text-sm font-medium shadow-xs shadow-brand-blue/20"
+            to="/admin/case-studies"
+            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-white text-midnight hover:bg-surface-mist text-xs font-medium transition-colors"
           >
-            <Plus className="w-4 h-4" />
-            Post a Job
+            <Plus className="w-3.5 h-3.5" />
+            New Case Study
+          </Link>
+          <Link
+            to="/admin/messages"
+            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-medium transition-colors"
+          >
+            <MessageSquare className="w-3.5 h-3.5" />
+            Leads Inbox
           </Link>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {/* Products CMS Card */}
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs hover:shadow-md transition-shadow flex flex-col justify-between">
-          <div>
-            <div className="w-10 h-10 rounded-xl bg-red-50 text-brand-crimson flex items-center justify-center mb-4">
-              <Layers className="w-5 h-5" />
-            </div>
-            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-1">
-              Product Suite
-            </span>
-            <h3 className="font-display font-bold text-2xl text-slate-900 mb-1">
-              {products.length} Products
-            </h3>
-            <p className="text-slate-500 text-xs">
-              Source: {productsSource === 'supabase' ? 'Supabase CMS' : 'Static fallback'}
-            </p>
-          </div>
-          <div className="pt-4 mt-4 border-t border-slate-100">
-            <Link
-              to="/admin/products"
-              className="text-sm font-medium text-brand-crimson hover:underline inline-flex items-center gap-1"
+      {/* Metrics Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        {cards.map((card) => {
+          const Icon = card.icon;
+          return (
+            <div
+              key={card.label}
+              className={`rounded-[24px] p-6 flex flex-col justify-between min-h-[184px] ${card.surface}`}
             >
-              Manage Products <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-        </div>
+              <div>
+                <div className="flex items-start justify-between gap-3 mb-5">
+                  <span className="font-display text-4xl font-normal text-ink-900 leading-none tracking-[-0.03em]">
+                    {card.value}
+                  </span>
+                  <Icon className="w-5 h-5 text-brand-crimson stroke-[1.75] shrink-0" />
+                </div>
+                <h3 className="text-sm font-medium text-ink-900">
+                  {card.label}
+                </h3>
+                <p className="text-xs text-ink-700/80 mt-0.5">{card.caption}</p>
+              </div>
+              <div className="pt-4 mt-4 border-t border-ink-900/10">
+                <Link
+                  to={card.href}
+                  className="text-xs font-medium text-ink-900 hover:text-brand-crimson inline-flex items-center gap-1 transition-colors"
+                >
+                  {card.linkText} <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+            </div>
+          );
+        })}
+      </div>
 
-        {/* Job Openings Card */}
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs hover:shadow-md transition-shadow flex flex-col justify-between">
-          <div>
-            <div className="w-10 h-10 rounded-xl bg-brand-blue/10 text-brand-blue flex items-center justify-center mb-4">
-              <UserPlus className="w-5 h-5" />
-            </div>
-            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-1">
-              Careers & Recruiting
-            </span>
-            <h3 className="font-display font-bold text-2xl text-slate-900 mb-1">
-              {jobs.length} Positions
-            </h3>
-            <p className="text-slate-500 text-xs">
-              {activeJobs} currently active on public site
-            </p>
-          </div>
-          <div className="pt-4 mt-4 border-t border-slate-100">
-            <Link
-              to="/admin/jobs"
-              className="text-sm font-medium text-brand-blue hover:underline inline-flex items-center gap-1"
-            >
-              Manage Openings <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
+      {/* Quick Public Links */}
+      <div className="rounded-[24px] bg-white border border-slate-200/80 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h3 className="text-sm font-medium text-ink-900">
+            Quick live-site verification
+          </h3>
+          <p className="text-xs text-ink-500">
+            Open redesigned public sections in a new tab after publishing updates.
+          </p>
         </div>
-
-        {/* Team Members Card */}
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs hover:shadow-md transition-shadow flex flex-col justify-between">
-          <div>
-            <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-4">
-              <Users className="w-5 h-5" />
-            </div>
-            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-1">
-              Leadership & Team
-            </span>
-            <h3 className="font-display font-bold text-2xl text-slate-900 mb-1">
-              {team.length} Members
-            </h3>
-            <p className="text-slate-500 text-xs">
-              Profiles published on About page
-            </p>
-          </div>
-          <div className="pt-4 mt-4 border-t border-slate-100">
+        <div className="flex flex-wrap gap-2">
+          {[
+            { to: "/products", label: "Products" },
+            { to: "/solutions", label: "Solutions" },
+            { to: "/industries", label: "Industries" },
+            { to: "/resources", label: "Resources Hub" },
+          ].map((item) => (
             <Link
-              to="/admin/team"
-              className="text-sm font-medium text-brand-blue hover:underline inline-flex items-center gap-1"
+              key={item.to}
+              to={item.to}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-surface-neutral hover:bg-surface-mist text-xs font-medium text-ink-900 transition-colors"
             >
-              Manage Team <ArrowRight className="w-3.5 h-3.5" />
+              <span>{item.label}</span>
+              <ExternalLink className="w-3 h-3 text-ink-500" />
             </Link>
-          </div>
-        </div>
-
-        {/* Blog Posts Card */}
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs hover:shadow-md transition-shadow flex flex-col justify-between">
-          <div>
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-4">
-              <FileText className="w-5 h-5" />
-            </div>
-            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-1">
-              Blog & Articles
-            </span>
-            <h3 className="font-display font-bold text-2xl text-slate-900 mb-1">
-              {blogs.length} Articles
-            </h3>
-            <p className="text-slate-500 text-xs">
-              Insights & thought leadership
-            </p>
-          </div>
-          <div className="pt-4 mt-4 border-t border-slate-100">
-            <Link
-              to="/admin/blog"
-              className="text-sm font-medium text-brand-blue hover:underline inline-flex items-center gap-1"
-            >
-              Manage Blog <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-        </div>
-
-        {/* Case Studies Card */}
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs hover:shadow-md transition-shadow flex flex-col justify-between">
-          <div>
-            <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center mb-4">
-              <Briefcase className="w-5 h-5" />
-            </div>
-            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-1">
-              Client Transformations
-            </span>
-            <h3 className="font-display font-bold text-2xl text-slate-900 mb-1">
-              {caseStudies.length} Case Studies
-            </h3>
-            <p className="text-slate-500 text-xs">
-              Verified client outcomes & metrics
-            </p>
-          </div>
-          <div className="pt-4 mt-4 border-t border-slate-100">
-            <Link
-              to="/admin/case-studies"
-              className="text-sm font-medium text-brand-blue hover:underline inline-flex items-center gap-1"
-            >
-              Manage Case Studies <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
+          ))}
         </div>
       </div>
     </div>
