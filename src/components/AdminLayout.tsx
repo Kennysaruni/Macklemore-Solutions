@@ -12,6 +12,7 @@ import {
   MessageSquare,
   LogOut,
   LayoutDashboard,
+  Layers,
   Menu,
   X,
   UserPlus
@@ -26,6 +27,7 @@ export default function AdminLayout() {
 
   const navigation = [
     { name: 'Dashboard', href: '/admin', icon: LayoutDashboard },
+    { name: 'Products', href: '/admin/products', icon: Layers },
     { name: 'Team Members', href: '/admin/team', icon: Users },
     { name: 'Partners', href: '/admin/partners', icon: Handshake },
     { name: 'Blog', href: '/admin/blog', icon: FileText },

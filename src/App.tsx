@@ -4,7 +4,7 @@
  */
 
 import { lazy, Suspense } from "react";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import Layout from "./components/Layout";
 import { AuthProvider } from "./context/AuthContext";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -14,6 +14,14 @@ import LoadingSpinner from "./components/LoadingSpinner";
 
 // Lazy-loaded pages
 const Home = lazy(() => import("./pages/Home"));
+const Products = lazy(() => import("./pages/Products"));
+const ProductDetail = lazy(() => import("./pages/ProductDetail"));
+const ProductBrief = lazy(() => import("./pages/ProductBrief"));
+const RequestDemo = lazy(() => import("./pages/RequestDemo"));
+const Solutions = lazy(() => import("./pages/Solutions"));
+const SolutionDetail = lazy(() => import("./pages/SolutionDetail"));
+const IndustryDetail = lazy(() => import("./pages/IndustryDetail"));
+const Resources = lazy(() => import("./pages/Resources"));
 const About = lazy(() => import("./pages/About"));
 const Advantage = lazy(() => import("./pages/Advantage"));
 const Partners = lazy(() => import("./pages/Partners"));
@@ -47,6 +55,7 @@ const ManageEGuides = lazy(() => import("./pages/admin/ManageEGuides"));
 const ManagePlaybooks = lazy(() => import("./pages/admin/ManagePlaybooks"));
 const ManageMessages = lazy(() => import("./pages/admin/ManageMessages"));
 const ManageJobs = lazy(() => import("./pages/admin/ManageJobs"));
+const ManageProducts = lazy(() => import("./pages/admin/ManageProducts"));
 
 export default function App() {
   return (
@@ -57,20 +66,34 @@ export default function App() {
             <Routes>
               <Route path="/" element={<Layout />}>
                 <Route index element={<Home />} />
+                <Route path="products" element={<Products />} />
+                <Route path="products/:slug/brief" element={<ProductBrief />} />
+                <Route path="products/:slug" element={<ProductDetail />} />
+                <Route path="request-demo" element={<RequestDemo />} />
                 <Route path="about" element={<About />} />
+                <Route path="company" element={<Navigate to="/about" replace />} />
                 <Route path="advantage" element={<Advantage />} />
                 <Route path="partners" element={<Partners />} />
                 <Route path="careers" element={<Careers />} />
                 <Route path="careers/positions" element={<OpenPositions />} />
                 <Route path="careers/jobs" element={<OpenPositions />} />
                 <Route path="industries" element={<Industries />} />
+                <Route path="industries/finance" element={<Navigate to="/industries/financial-services" replace />} />
+                <Route path="industries/retail-ecommerce" element={<Navigate to="/industries/retail" replace />} />
+                <Route path="industries/:slug" element={<IndustryDetail />} />
                 <Route path="case-studies" element={<CaseStudies />} />
+                <Route path="case-stuies" element={<Navigate to="/case-studies" replace />} />
+                <Route path="resources" element={<Resources />} />
                 <Route path="deal-room" element={<DealRoom />} />
                 <Route path="contact" element={<Contact />} />
                 <Route path="payment-hub" element={<PaymentHub />} />
+                <Route path="solutions" element={<Solutions />} />
                 <Route path="solutions/automation" element={<Automation />} />
+                <Route path="solutions/ai-and-automation" element={<Navigate to="/solutions/automation" replace />} />
                 <Route path="solutions/ai-education" element={<AIEducation />} />
                 <Route path="solutions/security" element={<Security />} />
+                <Route path="solutions/cybersecurity" element={<Navigate to="/solutions/security" replace />} />
+                <Route path="solutions/:slug" element={<SolutionDetail />} />
                 <Route path="privacy-policy" element={<PrivacyPolicy />} />
                 <Route path="blog" element={<Blog />} />
                 <Route path="blog/:slug" element={<BlogPost />} />
@@ -93,6 +116,7 @@ export default function App() {
                   <Route path="playbooks" element={<ManagePlaybooks />} />
                   <Route path="messages" element={<ManageMessages />} />
                   <Route path="jobs" element={<ManageJobs />} />
+                  <Route path="products" element={<ManageProducts />} />
                 </Route>
               </Route>
             </Routes>

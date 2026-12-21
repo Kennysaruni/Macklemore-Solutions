@@ -1,203 +1,167 @@
 import { motion } from "motion/react";
-import { BookOpen, CheckCircle2, ArrowRight, Settings, Users, LineChart, Truck, Workflow, Loader2 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { ArrowRight, Check, Loader2 } from "lucide-react";
 import { usePlaybooks } from "../context/DataContext";
+import SeoHead from "@/src/components/SeoHead";
+
+const EASE_OUT = [0.22, 1, 0.36, 1] as const;
+
+const STEPS = [
+  { num: "01", title: "Identify", desc: "Pinpoint a high-friction operational workflow." },
+  { num: "02", title: "Select", desc: "Choose the playbook aligned to that team." },
+  { num: "03", title: "Configure", desc: "Follow the practical rollout sequence." },
+  { num: "04", title: "Validate", desc: "Test adoption and approval accuracy." },
+  { num: "05", title: "Scale", desc: "Extend proven workflows across units." },
+];
 
 export default function Playbooks() {
   const { playbooks, loading } = usePlaybooks();
 
-  const whatYouFind = [
-    "Clear problem definition and use cases",
-    "Step-by-step implementation framework",
-    "Recommended tools and system architecture",
-    "Integration with existing workflows",
-    "Key performance indicators and expected outcomes"
-  ];
-
-  const expectations = [
-    "Improved operational efficiency",
-    "Reduced manual processes",
-    "Better system integration",
-    "Increased visibility and control",
-    "Scalable infrastructure for growth"
-  ];
-
-  const steps = [
-    { title: "Identify", desc: "Identify a key operational challenge in your business." },
-    { title: "Select", desc: "Select the relevant playbook for your specific needs." },
-    { title: "Follow", desc: "Follow the structured implementation steps carefully." },
-    { title: "Apply", desc: "Apply insights directly to your existing workflows." },
-    { title: "Scale", desc: "Scale the solution across your organization for maximum impact." }
-  ];
-
   return (
-    <div className="flex flex-col bg-white overflow-hidden">
-      {/* HERO SECTION */}
-      <section className="relative pt-32 pb-24 md:pt-48 md:pb-32 bg-slate-50 overflow-hidden">
-        <div className="absolute inset-0 w-full h-full pointer-events-none z-0">
-          <div className="absolute top-[-20%] right-[-10%] w-[600px] h-[600px] bg-brand-blue/5 rounded-full blur-[100px]"></div>
-          <div className="absolute bottom-[-20%] left-[-10%] w-[600px] h-[600px] bg-brand-cyan/5 rounded-full blur-[100px]"></div>
-        </div>
-        <div className="max-w-[1440px] mx-auto px-6 relative z-10">
-          <div className="max-w-4xl">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-            >
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-blue/10 text-brand-blue font-semibold text-sm mb-6 border border-brand-blue/20">
-                <BookOpen className="w-4 h-4" /> AI Playbooks
-              </div>
-              <h1 className="text-4xl md:text-5xl lg:text-[64px] font-display font-bold text-slate-900 mb-6 leading-[1.1]">
-                Structured Frameworks for Implementing AI and Automation
-              </h1>
-              <p className="text-xl text-slate-600 leading-relaxed max-w-3xl">
-                Our AI Playbooks provide step-by-step frameworks designed to help organizations implement AI and automation systems across their operations. Each playbook is built around real business use cases and focuses on practical execution and measurable outcomes.
-              </p>
-            </motion.div>
-          </div>
-        </div>
-      </section>
+    <div className="w-full bg-white">
+      <SeoHead
+        title="AI Playbooks"
+        description="Structured step-by-step frameworks for implementing AI and automation across business operations."
+        path="/playbooks"
+      />
 
-      {/* OVERVIEW & WHY DIFFERENT */}
-      <section className="py-24 bg-white border-b border-slate-100">
-        <div className="max-w-[1440px] mx-auto px-6">
-          <div className="grid md:grid-cols-2 gap-16 lg:gap-24">
-            <div>
-              <h2 className="text-3xl font-display font-bold text-slate-900 mb-6">From Strategy to Execution</h2>
-              <p className="text-lg text-slate-600 leading-relaxed mb-6">
-                Most organizations understand the potential of AI but struggle with where to start and how to implement it effectively.
-              </p>
-              <p className="text-lg text-slate-600 leading-relaxed">
-                Our playbooks bridge that gap by providing structured guidance that moves you from concept to execution. Each playbook outlines clear steps, use cases, and implementation strategies tailored to real operational environments.
-              </p>
-            </div>
-            <div>
-              <h2 className="text-3xl font-display font-bold text-slate-900 mb-6">Built for Real Business Environments</h2>
-              <p className="text-lg text-slate-600 leading-relaxed mb-6">
-                Our playbooks are not theoretical. They are designed based on real operational challenges and implementation experience. We focus on:
-              </p>
-              <ul className="space-y-4">
-                {[
-                  "Practical execution over abstract concepts",
-                  "Systems that integrate into existing operations",
-                  "Measurable outcomes and performance improvements",
-                  "Scalable solutions that grow with your business"
-                ].map((item, i) => (
-                  <li key={i} className="flex items-start gap-3 text-slate-700 font-medium">
-                    <CheckCircle2 className="w-6 h-6 text-emerald-500 shrink-0" />
-                    <span className="mt-0.5">{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
+      <section className="bg-surface-neutral/70 border-b border-slate-100 py-14 md:py-20">
+        <div className="max-w-[1180px] mx-auto px-6">
+          <motion.div
+            initial={{ opacity: 0, filter: "blur(5px)" }}
+            animate={{ opacity: 1, filter: "blur(0px)" }}
+            transition={{ duration: 0.45, ease: EASE_OUT }}
+            className="max-w-3xl space-y-4"
+          >
+            <span className="text-xs font-medium text-brand-crimson block">
+              AI Playbooks
+            </span>
+            <h1 className="text-4xl md:text-5xl font-display font-normal text-ink-900 leading-[1.08] tracking-[-0.025em]">
+              Structured frameworks for practical AI and automation
+            </h1>
+            <p className="text-base sm:text-lg text-ink-500 leading-relaxed">
+              Actionable rollout blueprints centered on real business workflows, system integration, and clear ownership.
+            </p>
+          </motion.div>
         </div>
       </section>
 
-      {/* FEATURED PLAYBOOKS */}
-      <section className="py-24 bg-slate-50">
-        <div className="max-w-[1440px] mx-auto px-6">
-          <div className="mb-16 max-w-3xl">
-            <h2 className="text-4xl font-display font-bold text-slate-900 mb-6">Featured Playbooks</h2>
-            <p className="text-xl text-slate-600">Actionable frameworks designed for specific business functions.</p>
+      <div className="max-w-[1180px] mx-auto px-6 py-16 space-y-16">
+        <section className="grid md:grid-cols-2 gap-6">
+          <div className="rounded-[32px] bg-surface-neutral p-8 sm:p-10 space-y-4">
+            <h2 className="text-2xl font-display font-normal text-ink-900">
+              What each playbook includes
+            </h2>
+            <ul className="border-t border-slate-200 divide-y divide-slate-200">
+              {[
+                "Clear problem definition and operational use cases",
+                "Step-by-step implementation framework",
+                "Recommended platform and integration architecture",
+                "Key performance checkpoints to track adoption",
+              ].map((item) => (
+                <li
+                  key={item}
+                  className="py-3 flex items-start gap-3 text-sm text-ink-700"
+                >
+                  <Check className="w-4 h-4 text-brand-crimson shrink-0 mt-0.5" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
           </div>
+          <div className="rounded-[32px] bg-block-aqua p-8 sm:p-10 space-y-4">
+            <h2 className="text-2xl font-display font-normal text-midnight">
+              Built for real environments
+            </h2>
+            <ul className="border-t border-ink-900/15 divide-y divide-ink-900/15">
+              {[
+                "Practical execution over abstract theory",
+                "Clean integration into existing software",
+                "Clear human review and governance checkpoints",
+                "Scalable structures that evolve with your team",
+              ].map((item) => (
+                <li
+                  key={item}
+                  className="py-3 flex items-start gap-3 text-sm font-medium text-midnight"
+                >
+                  <Check className="w-4 h-4 text-ink-900 shrink-0 mt-0.5" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 gap-y-12">
-            {playbooks.length > 0 ? (
-              playbooks.map((playbook, i) => (
-                <Link to={`/playbooks/${playbook.id}`} key={playbook.id || i} className="group flex flex-col h-full bg-white rounded-3xl border border-slate-200 overflow-hidden hover:shadow-2xl hover:shadow-brand-blue/10 hover:border-brand-blue/30 transition-all duration-300">
-                  <div className="relative aspect-[16/10] overflow-hidden bg-slate-100">
-                    {playbook.image_url ? (
-                      <img src={playbook.image_url} alt={playbook.title} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
-                    ) : (
-                      <div className="w-full h-full bg-slate-200" />
+        <section className="space-y-8">
+          <h2 className="text-3xl font-display font-normal text-ink-900">
+            Published playbooks
+          </h2>
+          {loading ? (
+            <div className="py-12 flex justify-center">
+              <Loader2 className="w-7 h-7 animate-spin text-brand-crimson" />
+            </div>
+          ) : playbooks.length > 0 ? (
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-7">
+              {playbooks.map((playbook) => (
+                <Link
+                  key={playbook.id}
+                  to={`/playbooks/${playbook.id}`}
+                  className="group flex flex-col rounded-[28px] border border-slate-200/80 overflow-hidden bg-white hover:shadow-[0_18px_40px_-20px_rgba(10,17,40,0.14)] transition-all"
+                >
+                  <div className="aspect-[16/10] bg-surface-neutral overflow-hidden">
+                    {playbook.image_url && (
+                      <img
+                        src={playbook.image_url}
+                        alt={playbook.title}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
                     )}
-                    <div className="absolute inset-0 bg-gradient-to-t from-slate-900/60 to-transparent pointer-events-none opacity-60"></div>
-                    <div className="absolute bottom-4 left-4 bg-white/90 backdrop-blur-sm p-3 rounded-2xl shadow-lg text-brand-blue">
-                      <BookOpen className="w-6 h-6" />
-                    </div>
                   </div>
-                  <div className="flex flex-col flex-1 p-8">
-                    <h3 className="text-2xl font-display font-bold text-slate-900 mb-4 group-hover:text-brand-blue transition-colors leading-snug">{playbook.title}</h3>
-                    <p className="text-slate-600 text-base leading-relaxed mb-8 flex-1">{playbook.description}</p>
-
-                    <div className="flex items-center text-sm font-bold text-brand-blue group-hover:text-brand-cyan transition-colors mt-auto">
-                      Explore Playbook <ArrowRight className="w-4 h-4 ml-2 transition-transform group-hover:translate-x-1" />
+                  <div className="p-6 flex flex-col flex-1">
+                    <h3 className="text-xl font-display font-normal text-ink-900 group-hover:text-brand-crimson transition-colors mb-2 leading-snug">
+                      {playbook.title}
+                    </h3>
+                    <p className="text-sm text-ink-500 leading-relaxed flex-1 mb-6">
+                      {playbook.description}
+                    </p>
+                    <div className="mt-auto bg-surface-neutral group-hover:bg-surface-mist rounded-full px-5 py-2.5 flex items-center justify-between text-xs font-medium text-ink-900">
+                      <span>Explore playbook</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
                     </div>
                   </div>
                 </Link>
-              ))
-            ) : (
-              <div className="col-span-full text-center text-slate-500 py-12">
-                {loading ? <div className="flex justify-center"><Loader2 className="w-8 h-8 animate-spin text-brand-blue" /></div> : 'No playbooks found.'}
-              </div>
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* WHAT YOU'LL FIND & EXPECTATIONS */}
-      <section className="py-24 bg-white text-slate-800 overflow-hidden relative">
-        <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-brand-blue/20 rounded-full blur-[120px] -translate-y-1/2 translate-x-1/3 pointer-events-none"></div>
-        <div className="max-w-[1440px] mx-auto px-6 relative z-10">
-          <div className="grid md:grid-cols-2 gap-16 lg:gap-24">
-            <div className="bg-white/5 border border-white/10 rounded-3xl p-10 backdrop-blur-md">
-              <h2 className="text-3xl font-display font-bold mb-8">What Each Playbook Includes</h2>
-              <ul className="space-y-6">
-                {whatYouFind.map((item, i) => (
-                  <li key={i} className="flex items-start gap-4">
-                    <div className="w-8 h-8 rounded-full bg-brand-blue/20 flex items-center justify-center shrink-0 mt-0.5 text-brand-cyan">
-                      <CheckCircle2 className="w-5 h-5" />
-                    </div>
-                    <span className="text-lg text-slate-700 leading-relaxed">{item}</span>
-                  </li>
-                ))}
-              </ul>
+              ))}
             </div>
-
-            <div className="bg-white/5 border border-white/10 rounded-3xl p-10 backdrop-blur-md">
-              <h2 className="text-3xl font-display font-bold mb-8">Value & Expected Outcomes</h2>
-              <ul className="space-y-6">
-                {expectations.map((item, i) => (
-                  <li key={i} className="flex items-start gap-4">
-                    <div className="w-8 h-8 rounded-full bg-emerald-500/20 flex items-center justify-center shrink-0 mt-0.5 text-emerald-400">
-                      <CheckCircle2 className="w-5 h-5" />
-                    </div>
-                    <span className="text-lg text-slate-700 leading-relaxed">{item}</span>
-                  </li>
-                ))}
-              </ul>
+          ) : (
+            <div className="rounded-[28px] bg-surface-neutral p-10 text-center space-y-3">
+              <p className="text-sm text-ink-700">
+                New playbooks appear here directly from our editorial CMS. Request a tailored session to walk through a rollout framework for your team.
+              </p>
+              <Link
+                to="/request-demo?solution=automation"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-brand-crimson text-white text-sm font-medium"
+              >
+                Schedule a Walkthrough <ArrowRight className="w-4 h-4" />
+              </Link>
             </div>
-          </div>
-        </div>
-      </section>
+          )}
+        </section>
 
-      {/* HOW TO USE */}
-      <section className="py-24 bg-white">
-        <div className="max-w-[1440px] mx-auto px-6">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <h2 className="text-4xl font-display font-bold text-slate-900 mb-6">How to Use These Playbooks</h2>
-            <p className="text-xl text-slate-600">A clear, repeatable process for bringing AI into your organization.</p>
-          </div>
-
-          <div className="grid md:grid-cols-5 gap-8">
-            {steps.map((step, i) => (
-              <div key={i} className="relative flex flex-col items-center text-center">
-                {i < steps.length - 1 && (
-                  <div className="hidden md:block absolute top-8 left-[60%] w-[80%] h-[2px] bg-slate-100">
-                    <div className="absolute right-0 top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-slate-300"></div>
-                  </div>
-                )}
-                <div className="w-16 h-16 rounded-full bg-brand-blue text-white flex items-center justify-center text-xl font-bold mb-6 relative z-10 shadow-lg shadow-brand-blue/30">
-                  {i + 1}
-                </div>
-                <h3 className="text-xl font-bold text-slate-900 mb-3">{step.title}</h3>
-                <p className="text-slate-600 text-sm leading-relaxed">{step.desc}</p>
+        <section className="rounded-[40px] bg-midnight livera-crosshair-bg text-white p-8 sm:p-12 space-y-8">
+          <h2 className="text-2xl sm:text-3xl font-display font-normal">
+            How to apply a playbook
+          </h2>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-6 pt-4 border-t border-white/10">
+            {STEPS.map((s) => (
+              <div key={s.num} className="space-y-2">
+                <span className="text-xs font-medium text-red-400">{s.num}</span>
+                <h3 className="text-lg font-display font-medium">{s.title}</h3>
+                <p className="text-sm text-slate-400">{s.desc}</p>
               </div>
             ))}
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
     </div>
   );
 }

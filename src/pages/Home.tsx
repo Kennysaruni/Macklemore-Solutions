@@ -1,439 +1,1314 @@
-import { useState } from "react";
-import { motion } from "motion/react";
+import { useState, useRef } from "react";
+import {
+  motion,
+  AnimatePresence,
+  useScroll,
+  useTransform,
+  useSpring,
+} from "motion/react";
 import { Link } from "react-router-dom";
-import { PlayCircle, ArrowRight, Linkedin } from "lucide-react";
+import {
+  ArrowRight,
+  Layers,
+  Globe,
+  ShieldCheck,
+  TrendingUp,
+  Workflow,
+  BarChart3,
+  LayoutGrid,
+  Target,
+  ChevronRight,
+  Plus,
+} from "lucide-react";
 import { cn } from "@/src/lib/utils";
-import { usePartners } from "../context/DataContext";
+import { usePartners, useCaseStudies, useProducts } from "../context/DataContext";
+import {
+  FEATURED_PRODUCT_SLUGS,
+  PRODUCT_CATEGORIES,
+  type ProductCategory,
+} from "@/src/data/products";
+import SeoHead, { ORGANIZATION_SCHEMA } from "@/src/components/SeoHead";
 
-function AdvantageTimeline() {
-  const [activeStep, setActiveStep] = useState(0);
+const HERO_TEAM_IMAGE =
+  "https://images.unsplash.com/photo-1573164713988-8665fc963095?auto=format&fit=crop&w=1000&q=85";
 
-  const steps = [
-    {
-      num: "1",
-      title: "Strategic Impact",
-      desc: "We design AI-driven systems and automation frameworks that directly streamline operations, reduce manual workload, and enable measurable organizational performance. Every solution is structured to deliver tangible business outcomes at scale."
-    },
-    {
-      num: "2",
-      title: "Trust and Governance",
-      desc: "Our enterprise-grade approach ensures security, compliance, and operational integrity. We operate with transparency and accountability, creating systems and processes that institutions can rely on for long-term resilience and growth."
-    },
-    {
-      num: "3",
-      title: "Scalable Excellence",
-      desc: "We combine advanced technology with proven operational frameworks to implement solutions that are precise, reliable, and adaptable. Our focus is on delivering infrastructure that supports sustainable growth, efficiency, and institutional readiness."
-    }
-  ];
+const HERO_ARCH_IMAGE =
+  "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=600&q=80";
 
-  return (
-    <div className="relative border-l-2 border-slate-200 ml-4 md:ml-6 pb-2 mt-4 md:mt-0">
-      {steps.map((val, i) => {
-        const isActive = activeStep === i;
-        return (
-          <motion.div
-            key={i}
-            onViewportEnter={() => setActiveStep(i)}
-            viewport={{ margin: "-45% 0px -45% 0px" }}
-            className="relative pl-10 pb-16 last:pb-0 group"
-          >
-            {/* The circle on the vertical line */}
-            <div className={cn(
-              "absolute -left-[17px] top-0 w-8 h-8 rounded-full border-2 flex items-center justify-center font-display font-bold text-sm bg-white transition-all duration-500",
-              isActive
-                ? "border-brand-blue text-brand-blue scale-110 shadow-[0_0_15px_rgba(255,36,0,0.3)]"
-                : "border-slate-300 text-slate-400 group-hover:border-brand-blue/50"
-            )}>
-              {val.num}
-            </div>
+const HERO_ARCH_THUMB =
+  "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=400&q=80";
 
-            <div className={cn("transition-opacity duration-500", isActive ? "opacity-100" : "opacity-60")}>
-              <h3 className={cn(
-                "text-xl font-display font-semibold mb-2 transition-colors duration-500",
-                isActive ? "text-brand-blue" : "text-slate-800"
-              )}>
-                {val.title}
-              </h3>
-              <p className={cn(
-                "leading-relaxed transition-colors duration-500",
-                isActive ? "text-slate-700" : "text-slate-500"
-              )}>
-                {val.desc}
-              </p>
-            </div>
-          </motion.div>
-        );
-      })}
-    </div>
-  );
+const EASE_OUT = [0.22, 1, 0.36, 1] as const;
+const VIEWPORT = { once: true, amount: 0.12 } as const;
+const SECTION_INITIAL = { opacity: 0, scale: 0.975, filter: "blur(4px)" };
+const SECTION_IN_VIEW = { opacity: 1, scale: 1, filter: "blur(0px)" };
+const SECTION_TRANSITION = { duration: 0.65, ease: EASE_OUT };
+
+const SPOTLIGHT_IMAGE =
+  "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1200&q=80";
+
+const DELIVERY_IMAGE =
+  "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=85";
+
+const BUSINESS_OUTCOMES = [
+  {
+    num: "01",
+    title: "Accelerate growth",
+    desc: "Unify sales pipelines, digital commerce, and responsive customer support.",
+    icon: TrendingUp,
+    products: [
+      { slug: "salesiq", label: "SalesIQ" },
+      { slug: "web360", label: "Web360" },
+      { slug: "engageai", label: "EngageAI" },
+    ],
+  },
+  {
+    num: "02",
+    title: "Operational efficiency",
+    desc: "Automate workflows, coordinate teams, and monitor field assets in real time.",
+    icon: Workflow,
+    products: [
+      { slug: "flowai", label: "FlowAI" },
+      { slug: "fleetiq", label: "FleetIQ" },
+      { slug: "construct360", label: "Construct360" },
+      { slug: "businessos", label: "BusinessOS" },
+    ],
+  },
+  {
+    num: "03",
+    title: "Enterprise security",
+    desc: "Protect identity, endpoints, controlled contracts, and boardroom decisions.",
+    icon: ShieldCheck,
+    products: [
+      { slug: "secure360", label: "Secure360" },
+      { slug: "boardintel", label: "BoardIntel" },
+      { slug: "docusecure", label: "DocuSecure" },
+    ],
+  },
+  {
+    num: "04",
+    title: "Actionable intelligence",
+    desc: "Consolidate operational data into executive dashboards and governance views.",
+    icon: BarChart3,
+    products: [
+      { slug: "dataiq", label: "DataIQ" },
+      { slug: "boardintel", label: "BoardIntel" },
+      { slug: "people360", label: "People360" },
+    ],
+  },
+];
+
+interface IndustryTab {
+  id: string;
+  label: string;
+  headline: string;
+  summary: string;
+  focusPoints: string[];
+  products: Array<{ slug: string; label: string }>;
+  image: string;
+  imageAlt: string;
 }
 
+const INDUSTRY_TABS: IndustryTab[] = [
+  {
+    id: "construction",
+    label: "Construction",
+    headline: "Keep sites, budgets, and contractors aligned.",
+    summary:
+      "Replace fragmented spreadsheets and delayed field logs with live schedule and cost visibility.",
+    focusPoints: [
+      "Daily site reports and milestone tracking from field to office",
+      "Material requisitions tied directly to project budgets",
+      "Controlled subcontractor scopes, contracts, and approvals",
+    ],
+    products: [
+      { slug: "construct360", label: "Construct360" },
+      { slug: "fleetiq", label: "FleetIQ" },
+      { slug: "docusecure", label: "DocuSecure" },
+    ],
+    image:
+      "https://images.unsplash.com/photo-1587582423116-ec07293f0395?auto=format&fit=crop&w=1200&q=80",
+    imageAlt: "Construction engineer reviewing operations on an active building site",
+  },
+  {
+    id: "logistics",
+    label: "Logistics & Fleet",
+    headline: "Safer fleets and predictable dispatch operations.",
+    summary:
+      "Monitor vehicle routes, driver safety events, and preventive servicing across regional depots.",
+    focusPoints: [
+      "Live vehicle tracking and route utilization visibility",
+      "AI dashcam integration for structured safety coaching",
+      "Automated maintenance schedules and fuel cost tracking",
+    ],
+    products: [
+      { slug: "fleetiq", label: "FleetIQ" },
+      { slug: "businessos", label: "BusinessOS" },
+      { slug: "dataiq", label: "DataIQ" },
+    ],
+    image:
+      "https://images.unsplash.com/photo-1591419478162-a4dd21b7ec0a?auto=format&fit=crop&w=1200&q=80",
+    imageAlt: "Commercial freight trucks operating along a highway",
+  },
+  {
+    id: "finance",
+    label: "Financial Services",
+    headline: "Stronger governance with tighter operational control.",
+    summary:
+      "Support boardroom oversight, controlled contracts, and endpoint defense in regulated environments.",
+    focusPoints: [
+      "Structured board packs, resolutions, and committee access controls",
+      "Versioned contract workflows with full approval trails",
+      "Identity governance, monitoring, and recovery readiness",
+    ],
+    products: [
+      { slug: "boardintel", label: "BoardIntel" },
+      { slug: "secure360", label: "Secure360" },
+      { slug: "docusecure", label: "DocuSecure" },
+    ],
+    image:
+      "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1200&q=80",
+    imageAlt: "Financial leadership team meeting inside a boardroom",
+  },
+  {
+    id: "healthcare",
+    label: "Healthcare",
+    headline: "Less administrative friction for care teams.",
+    summary:
+      "Streamline staff records, patient inquiries, and data stewardship without disrupting clinical focus.",
+    focusPoints: [
+      "Organized staff onboarding, credentials, and leave workflows",
+      "Responsive inquiry routing across chat, WhatsApp, and phone",
+      "Structured endpoint security and backup recovery routines",
+    ],
+    products: [
+      { slug: "people360", label: "People360" },
+      { slug: "engageai", label: "EngageAI" },
+      { slug: "secure360", label: "Secure360" },
+    ],
+    image:
+      "https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&w=1200&q=80",
+    imageAlt: "Modern healthcare facility corridor and operations setting",
+  },
+  {
+    id: "retail",
+    label: "Retail & Commerce",
+    headline: "Connect digital storefronts straight to fulfillment.",
+    summary:
+      "Turn website traffic into qualified orders and repeat customers backed by connected support.",
+    focusPoints: [
+      "Integrated web CMS, booking, checkout, and lead capture",
+      "Omnichannel customer support with smooth human escalation",
+      "Inventory, purchasing, and sales reporting aligned daily",
+    ],
+    products: [
+      { slug: "web360", label: "Web360" },
+      { slug: "engageai", label: "EngageAI" },
+      { slug: "salesiq", label: "SalesIQ" },
+    ],
+    image:
+      "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&q=80",
+    imageAlt: "Modern retail environment showcasing commercial operations",
+  },
+  {
+    id: "enterprise",
+    label: "Enterprise & Gov",
+    headline: "Unified platforms for multi-department execution.",
+    summary:
+      "Replace siloed legacy routines with integrated automation, analytics, and executive governance.",
+    focusPoints: [
+      "Cross-department approval workflows and system integrations",
+      "Standardized executive dashboards across business units",
+      "Controlled document repositories and board decision tracking",
+    ],
+    products: [
+      { slug: "flowai", label: "FlowAI" },
+      { slug: "dataiq", label: "DataIQ" },
+      { slug: "boardintel", label: "BoardIntel" },
+    ],
+    image:
+      "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1200&q=80",
+    imageAlt: "Enterprise technology professionals collaborating in an office",
+  },
+];
+
+const DELIVERY_STEPS = [
+  {
+    num: "01",
+    title: "Discovery",
+    desc: "Map workflows, systems, and priority outcomes with your stakeholders.",
+  },
+  {
+    num: "02",
+    title: "Demonstration",
+    desc: "Review a tailored live product walkthrough aligned to your operations.",
+  },
+  {
+    num: "03",
+    title: "Deployment",
+    desc: "Configure integrations, permissions, and data migration in phases.",
+  },
+  {
+    num: "04",
+    title: "Training",
+    desc: "Prepare administrators and frontline teams for confident adoption.",
+  },
+  {
+    num: "05",
+    title: "Ongoing Support",
+    desc: "Sustain performance with regular reviews and responsive care.",
+  },
+];
+
+const FALLBACK_CASE_PREVIEWS = [
+  {
+    id: "automation-workflows",
+    category: "Operations",
+    title: "Unified Workflow Automation",
+    summary:
+      "Connecting purchasing, approvals, and reporting to remove repetitive manual handoffs across departments.",
+    image:
+      "https://images.unsplash.com/photo-1573164713988-8665fc963095?auto=format&fit=crop&w=1200&q=80",
+    to: "/case-studies",
+  },
+  {
+    id: "security-baseline",
+    category: "Cybersecurity",
+    title: "Enterprise Security Hardening",
+    summary:
+      "Standardizing identity governance, endpoint visibility, and recovery readiness across distributed teams.",
+    image:
+      "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1200&q=80",
+    to: "/case-studies",
+  },
+  {
+    id: "analytics-visibility",
+    category: "Intelligence",
+    title: "Executive Reporting & Analytics",
+    summary:
+      "Bringing siloed operational feeds together into consistent scorecards for leadership reviews.",
+    image:
+      "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1200&q=80",
+    to: "/case-studies",
+  },
+];
+
+type ProductTabFilter = "Featured" | ProductCategory;
+
 export default function Home() {
-  const { partners, loading } = usePartners();
+  const { partners } = usePartners();
+  const { caseStudies } = useCaseStudies();
+  const { products } = useProducts();
+  const [productFilter, setProductFilter] =
+    useState<ProductTabFilter>("Featured");
+  const [activeOutcomeIndex, setActiveOutcomeIndex] = useState<number>(0);
+  const [activeIndustryId, setActiveIndustryId] = useState<string>(
+    INDUSTRY_TABS[0].id
+  );
+  const heroSectionRef = useRef<HTMLElement>(null);
+
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 30,
+    restDelta: 0.001,
+  });
+
+  const { scrollYProgress: heroScrollProgress } = useScroll({
+    target: heroSectionRef,
+    offset: ["start start", "end start"],
+  });
+  const heroImageScale = useTransform(heroScrollProgress, [0, 1], [1.06, 1.0]);
+
+  const visibleProducts =
+    productFilter === "Featured"
+      ? FEATURED_PRODUCT_SLUGS.map((slug) =>
+          products.find((p) => p.slug === slug)
+        ).filter((p): p is NonNullable<typeof p> => Boolean(p))
+      : products.filter((p) => p.category === productFilter);
+
+  const activeIndustry =
+    INDUSTRY_TABS.find((t) => t.id === activeIndustryId) || INDUSTRY_TABS[0];
+
+  const liveCasePreviews =
+    caseStudies.length > 0
+      ? caseStudies.slice(0, 3).map((study) => ({
+          id: study.id,
+          category: study.industry || "Case Study",
+          title: study.title,
+          summary:
+            study.situation.length > 130
+              ? `${study.situation.slice(0, 127).trim()}…`
+              : study.situation,
+          image:
+            study.image_url ||
+            "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1200&q=80",
+          to: `/case-studies#case-${study.id}`,
+        }))
+      : FALLBACK_CASE_PREVIEWS;
 
   return (
-    <div className="flex flex-col w-full overflow-hidden">
-      {/* Hero Section */}
-      <section className="relative pt-20 pb-16 md:pt-36 md:pb-28 overflow-hidden bg-slate-50 min-h-[90vh] flex flex-col justify-end md:justify-center">
-        {/* Abstract 3D Graphic Placeholder mimicking Autofleet's background */}
-        <div className="absolute inset-0 w-full h-full pointer-events-none z-0 overflow-hidden">
-          {/* Faux 3D elements to match graphic feel */}
-          <div className="absolute top-[-5%] left-[-10%] md:top-10 md:right-[-10%] w-[120%] h-[120%] md:w-[800px] md:h-[800px] border-[30px] border-white/40 rounded-[100px] opacity-40 transform rotate-[25deg] scale-[1.5]"></div>
-          <div className="absolute top-[30%] -right-10 md:top-40 md:right-20 w-[400px] h-[400px] md:w-[600px] md:h-[600px] bg-gradient-to-br from-white/80 to-transparent rounded-[40px] shadow-[0_20px_100px_rgba(255,36,0,0.05)] transform rotate-12"></div>
+    <div className="w-full bg-white">
+      <SeoHead
+        title="Macklemore Solutions | Enterprise Products & Technology Solutions"
+        description="Intelligent enterprise products and technology solutions engineered to help organizations operate securely, efficiently, and at scale."
+        path="/"
+        jsonLd={ORGANIZATION_SCHEMA}
+      />
+      {/* Scroll-linked 2px executive crimson reading progress bar */}
+      <motion.div
+        aria-hidden="true"
+        style={{ scaleX }}
+        className="fixed top-0 inset-x-0 h-[2px] bg-brand-crimson origin-left z-[60] pointer-events-none"
+      />
 
-          {/* <svg className="absolute inset-0 w-full h-full stroke-brand-blue/10 fill-none" preserveAspectRatio="none">
-            <path d="M-100,200 C300,200 400,450 800,450" strokeWidth="12" strokeLinecap="round" />
-            <path d="M200,600 C400,600 500,300 900,300" strokeWidth="8" strokeLinecap="round" />
-            <path d="M0,800 C300,800 600,600 1200,600" strokeWidth="16" strokeLinecap="round" />
-          </svg> */}
-          <img
-            src="https://images.pexels.com/photos/1181408/pexels-photo-1181408.jpeg?auto=compress&cs=tinysrgb&w=1200&q=75"
-            alt="Hero Background"
-            className="absolute inset-0 w-full h-full object-cover opacity-45 mix-blend-luminosity pointer-events-none"
-          />
-          {/* Subtle brand tint overlay to ensure it blends with the red consistency */}
-          <div className="absolute inset-0 bg-brand-blue/5 pointer-events-none"></div>
-        </div>
-
-        {/* Mobile background subtle gradient fading into content */}
-        <div className="absolute bottom-0 left-0 w-full h-[60%] bg-gradient-to-t from-slate-50 via-slate-50/80 to-transparent z-0"></div>
-
-        <div className="max-w-7xl mx-auto px-6 w-full relative z-10 flex-1 flex flex-col justify-end md:justify-center pb-[80px] md:pb-0 pt-[300px] md:pt-0">
-          <div className="w-full md:max-w-xl lg:max-w-2xl text-center md:text-left mx-auto md:mx-0">
+      {/* 1. Asymmetric Hero Grid (Unified Notch Header lives in Layout.tsx) */}
+      <section
+        ref={heroSectionRef}
+        className="relative w-full bg-white pt-6 lg:pt-10 pb-16 lg:pb-24"
+      >
+        <div className="relative max-w-[1380px] mx-auto px-6 sm:px-10 lg:px-12">
+          {/* Spacious Asymmetric 3-Column Hero Content */}
+          <div className="grid lg:grid-cols-[1.18fr_0.92fr_0.95fr] gap-10 lg:gap-12 xl:gap-14 items-end pt-2 lg:pt-6">
+            {/* Left Column: Enlarged 3-Line Crimson-Shine Headline + CTA */}
             <motion.div
               initial="hidden"
               animate="visible"
               variants={{
-                hidden: { opacity: 0 },
-                visible: {
-                  opacity: 1,
-                  transition: { staggerChildren: 0.2 }
-                }
+                hidden: {},
+                visible: { transition: { staggerChildren: 0.12 } },
               }}
+              className="flex flex-col justify-between self-stretch pb-2 space-y-8"
             >
-              <motion.h1 
-                variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}
-                className="text-[28px] sm:text-[44px] md:text-[60px] lg:text-[72px] font-display font-extrabold tracking-tight text-slate-800 mb-6 leading-[1.15] max-w-[400px] mx-auto md:mx-0 md:max-w-none"
-              >
-                We Build AI & Automation Systems for Modern Businesses
-              </motion.h1>
-              <motion.p 
-                variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}
-                className="text-[15px] sm:text-lg md:text-xl text-slate-600 mb-10 max-w-[380px] mx-auto md:mx-0 md:max-w-lg leading-snug font-medium"
-              >
-                Designing intelligent infrastructure that streamlines operations, strengthens decision making, and enables organizations to scale with precision.
-              </motion.p>
-              <motion.div 
-                variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}
-                className="flex flex-col md:flex-row items-center md:items-start gap-4"
-              >
-                <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+              <div className="space-y-6">
+                <motion.h1
+                  variants={{
+                    hidden: { opacity: 0, filter: "blur(6px)" },
+                    visible: {
+                      opacity: 1,
+                      filter: "blur(0px)",
+                      transition: { duration: 0.58, ease: EASE_OUT },
+                    },
+                  }}
+                  className="text-[44px] sm:text-[52px] lg:text-[56px] xl:text-[62px] font-display font-normal text-[#111317] leading-[1.2] tracking-[-0.035em] space-y-2"
+                >
+                  <span className="block sm:whitespace-nowrap">
+                    <span className="crimson-shine font-medium">Transform</span>{" "}
+                    operations.
+                  </span>
+                  <span className="block sm:whitespace-nowrap">
+                    <span className="relative inline-block pb-2">
+                      <span className="crimson-shine crimson-shine-delay-1 font-medium">
+                        Elevate
+                      </span>
+                      <svg
+                        aria-hidden="true"
+                        viewBox="0 0 200 16"
+                        fill="none"
+                        preserveAspectRatio="none"
+                        className="absolute left-0 right-0 -bottom-0.5 w-full h-3.5 text-brand-crimson overflow-visible pointer-events-none"
+                      >
+                        <motion.path
+                          d="M2 13 Q 102 2 198 10"
+                          stroke="currentColor"
+                          strokeWidth="3.2"
+                          strokeLinecap="round"
+                          vectorEffect="non-scaling-stroke"
+                          initial={{ pathLength: 0, opacity: 0 }}
+                          animate={{ pathLength: 1, opacity: 1 }}
+                          transition={{
+                            pathLength: {
+                              duration: 0.85,
+                              delay: 0.45,
+                              ease: EASE_OUT,
+                            },
+                            opacity: { duration: 0.15, delay: 0.45 },
+                          }}
+                        />
+                      </svg>
+                    </span>{" "}
+                    growth.
+                  </span>
+                  <span className="block sm:whitespace-nowrap">
+                    <span className="crimson-shine crimson-shine-delay-2 font-medium">
+                      Gain
+                    </span>{" "}
+                    intelligence.
+                  </span>
+                </motion.h1>
+
+                <motion.p
+                  variants={{
+                    hidden: { opacity: 0, filter: "blur(6px)" },
+                    visible: {
+                      opacity: 1,
+                      filter: "blur(0px)",
+                      transition: { duration: 0.5, ease: EASE_OUT },
+                    },
+                  }}
+                  className="text-[15px] sm:text-base text-ink-500 leading-relaxed max-w-[360px]"
+                >
+                  Intelligent{" "}
+                  <strong className="font-medium text-ink-900">
+                    enterprise products
+                  </strong>{" "}
+                  and technology solutions engineered to scale with precision.
+                </motion.p>
+
+                <motion.div
+                  variants={{
+                    hidden: { opacity: 0, filter: "blur(6px)" },
+                    visible: {
+                      opacity: 1,
+                      filter: "blur(0px)",
+                      transition: { duration: 0.45, ease: EASE_OUT },
+                    },
+                  }}
+                  className="pt-1"
+                >
                   <Link
-                    to="/deal-room"
-                    className="inline-flex items-center justify-center px-6 py-3.5 rounded-lg bg-brand-blue text-white font-bold hover:bg-brand-blue-hover transition-colors shadow-md text-[16px] w-[200px]"
+                    to="/request-demo"
+                    className="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-brand-crimson hover:bg-brand-crimson-hover text-white text-[15px] font-medium w-fit transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98]"
                   >
-                    Request a Demo
+                    Schedule a Demo
+                    <ArrowRight className="w-4 h-4" />
                   </Link>
                 </motion.div>
-                <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                  <Link
-                    to="/"
-                    className="inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-lg bg-brand-blue/5 border border-brand-blue/20 text-slate-800 font-semibold hover:bg-brand-blue/10 transition-colors text-[16px] w-[200px]"
-                  >
-                    Book a Call
-                    <span className="relative flex h-3 w-3 ml-1">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-blue opacity-75"></span>
-                      <span className="relative inline-flex rounded-full h-3 w-3 bg-brand-blue"></span>
-                    </span>
-                  </Link>
-                </motion.div>
+              </div>
+
+              <motion.div
+                variants={{
+                  hidden: { opacity: 0 },
+                  visible: {
+                    opacity: 1,
+                    transition: { duration: 0.55, ease: EASE_OUT },
+                  },
+                }}
+                className="pt-8 lg:pt-12 space-y-2"
+              >
+                <Plus
+                  aria-hidden="true"
+                  className="w-4 h-4 text-brand-crimson stroke-[2]"
+                />
+                <p className="text-xs text-ink-700 font-medium max-w-[230px] leading-relaxed">
+                  Twelve purpose-built platforms tailored for your business
+                </p>
               </motion.div>
             </motion.div>
-          </div>
-        </div>
 
-      </section>
-
-      {/* Logo Bar */}
-      <section className="bg-white border-t-4 border-brand-white relative z-20">
-        <div className="max-w-7xl mx-auto px-6 py-8">
-          <div className="flex flex-wrap items-center justify-center md:justify-between gap-10 opacity-70 grayscale hover:grayscale-0 transition-all duration-500">
-            {partners.length > 0 ? (
-              partners.map((partner) => (
-                <img key={partner.id} src={partner.logo_url} alt={partner.name} className="h-8 md:h-12 object-contain" />
-              ))
-            ) : (
-              <div className="text-slate-500 text-sm italic"></div>
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* Engineered Block */}
-      <section className="py-24 bg-white">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="grid md:grid-cols-2 gap-16 items-center">
+            {/* Center Column: Architectural Shutter Unveil + Zoom-Only Parallax */}
             <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5 }}
+              initial={{
+                opacity: 0,
+                clipPath: "inset(6% 6% 6% 6% round 30px)",
+              }}
+              animate={{
+                opacity: 1,
+                clipPath: "inset(0% 0% 0% 0% round 30px)",
+              }}
+              transition={{ duration: 0.8, delay: 0.1, ease: EASE_OUT }}
+              className="self-end"
             >
-              <h2 className="text-3xl md:text-4xl font-display font-bold mb-6 text-slate-900">
-                Engineered for Complex Operational Environments
-              </h2>
-              <p className="text-slate-600 text-lg mb-6 leading-relaxed">
-                Our systems are architected to integrate across departments, eliminate fragmented workflows, and create unified, data driven operations across enterprise functions.
-              </p>
+              <div className="w-full h-[400px] sm:h-[460px] lg:h-[500px] xl:h-[520px] rounded-[30px] overflow-hidden bg-surface-neutral shadow-[0_28px_70px_-24px_rgba(11,18,32,0.18)]">
+                <motion.img
+                  src={HERO_TEAM_IMAGE}
+                  alt="Enterprise leadership team collaborating on business operations"
+                  style={{ scale: heroImageScale }}
+                  className="w-full h-full object-cover object-center will-change-transform"
+                />
+              </div>
             </motion.div>
 
-            <div className="relative">
-              <div className="absolute inset-0 bg-gradient-to-r from-brand-cyan/20 to-brand-blue/20 blur-3xl rounded-full" />
-              <div className="relative bg-white border border-slate-200 rounded-2xl p-8 shadow-xl">
-                <div className="flex items-center justify-between mb-8 pb-8 border-b border-slate-100">
+            {/* Right Column: Monochrome Architecture Block + Glacier Aqua Feature Card */}
+            <motion.div
+              initial={{ opacity: 0, x: 24 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.65, delay: 0.16, ease: EASE_OUT }}
+              className="flex flex-col justify-between self-stretch gap-8 lg:gap-10"
+            >
+              <div className="flex items-center justify-between gap-5 pt-3">
+                <div className="space-y-3">
+                  <p className="text-[13px] font-medium text-ink-900 leading-snug max-w-[210px]">
+                    Explore our comprehensive suite of enterprise platforms, from discovery.
+                  </p>
+                  <Plus
+                    aria-hidden="true"
+                    className="w-3.5 h-3.5 text-brand-crimson stroke-[2]"
+                  />
                   <div>
-                    <div className="text-sm font-medium text-slate-500 mb-1">Before</div>
-                    <div className="text-lg text-slate-800 font-medium">Fragmented Workflows</div>
-                  </div>
-                  <div className="flex gap-2">
-                    <div className="w-12 h-2 bg-slate-200 rounded-full overflow-hidden">
-                      <div className="w-full h-full bg-slate-300" />
-                    </div>
+                    <Link
+                      to="/products"
+                      className="text-xs text-ink-500 hover:text-brand-crimson underline underline-offset-4 transition-colors"
+                    >
+                      Explore Products
+                    </Link>
                   </div>
                 </div>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <div className="text-sm font-medium text-brand-blue mb-1">After</div>
-                    <div className="text-lg text-slate-800 font-medium">Unified Platform</div>
-                  </div>
-                  <div className="flex gap-2">
-                    <div className="w-12 h-2 bg-brand-blue/10 rounded-full overflow-hidden">
-                      <motion.div
-                        className="w-full h-full bg-brand-blue"
-                        initial={{ x: "-100%" }}
-                        whileInView={{ x: "0%" }}
-                        transition={{ duration: 1, ease: "easeOut" }}
-                      />
-                    </div>
-                  </div>
+                <div className="w-24 h-24 rounded-2xl overflow-hidden bg-slate-200 shrink-0">
+                  <img
+                    src={HERO_ARCH_THUMB}
+                    alt="Modern monochrome glass corporate architecture"
+                    className="w-full h-full object-cover grayscale contrast-125"
+                  />
                 </div>
               </div>
-            </div>
+
+              <div className="rounded-[30px] bg-block-aqua p-8 sm:p-9 flex flex-col justify-between gap-6">
+                <div className="flex items-center gap-6 text-[11px] font-medium text-ink-700">
+                  <span>Scale</span>
+                  <span>Clarity</span>
+                </div>
+
+                <h2 className="text-2xl sm:text-[26px] font-display font-normal text-[#111317] leading-[1.16] tracking-[-0.02em]">
+                  Thrive with Macklemore across your enterprise
+                </h2>
+
+                <div className="flex items-end justify-between gap-4 pt-2">
+                  <p className="text-xs text-ink-700 leading-relaxed max-w-[185px]">
+                    Discover how our twelve platforms transform operations and drive measurable growth.
+                  </p>
+                  <Link
+                    to="/products"
+                    className="px-6 py-2.5 rounded-full bg-[#111317] hover:bg-brand-crimson text-white text-xs font-medium shrink-0 transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98]"
+                  >
+                    Discover
+                  </Link>
+                </div>
+              </div>
+            </motion.div>
           </div>
         </div>
       </section>
 
-      {/* Creative Approach & Delivering Performance */}
-      <section className="py-24 bg-slate-50">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="text-center max-w-4xl mx-auto mb-16">
-            <span className="text-brand-blue font-semibold tracking-wider uppercase text-sm mb-4 block">Creative Approach</span>
-            <h2 className="text-3xl md:text-5xl font-display font-bold mb-6 text-slate-900 leading-tight">
-              Powering Operational Excellence Through AI and Automation Infrastructure
-            </h2>
-            <p className="text-slate-600 text-lg mb-6 leading-relaxed">
-              Macklemore Solutions designs and implements intelligent systems that streamline operations, strengthen security, and enable data driven decision making across enterprise environments. Our capabilities span automation infrastructure, AI enablement, and security frameworks, allowing organizations to eliminate manual processes, integrate fragmented systems, and operate with greater efficiency and control.
-            </p>
-            <p className="text-slate-600 text-lg leading-relaxed">
-              We work with institutions to build scalable operational architectures that improve performance, reduce risk, and support long term growth.
+      {/* Main Content Flow Below Hero */}
+      <div className="max-w-[1180px] mx-auto px-5 sm:px-6 space-y-16 pt-4 pb-16">
+        {/* Standalone Smoked-Slate Editorial Band (no outer black bezel) */}
+        <motion.section
+          initial={SECTION_INITIAL}
+          whileInView={SECTION_IN_VIEW}
+          viewport={VIEWPORT}
+          transition={SECTION_TRANSITION}
+          className="rounded-[36px] bg-gradient-to-r from-[#232936] via-[#3A4352] to-[#1E2430] px-7 py-9 sm:px-10 sm:py-10 lg:px-12 grid md:grid-cols-12 gap-6 items-center"
+        >
+          <div className="md:col-span-3 space-y-2">
+            <div className="text-sm font-display font-normal tracking-wide text-white/90 leading-snug uppercase">
+              Who Macklemore actually are
+            </div>
+            <Link
+              to="/advantage"
+              className="text-xs font-medium text-block-aqua hover:text-white underline underline-offset-4 inline-flex items-center gap-1 transition-colors uppercase tracking-wider"
+            >
+              Why Macklemore
+            </Link>
+          </div>
+
+          <div className="md:col-span-6">
+            <p className="text-lg sm:text-xl lg:text-[22px] font-display font-normal leading-[1.38] text-white/75">
+              Our solutions are crafted to{" "}
+              <span className="text-white font-medium">
+                enhance operational efficiency
+              </span>
+              , enabling{" "}
+              <span className="text-white font-medium">sustainable growth</span>{" "}
+              in a rapidly evolving digital landscape.
             </p>
           </div>
 
-          <div className="text-center max-w-3xl mx-auto mb-16 mt-24">
-            <h2 className="text-3xl md:text-4xl font-display font-bold mb-6 text-slate-900">
-              Delivering Measurable Performance at Scale
-            </h2>
-            <p className="text-slate-600 text-lg leading-relaxed">
-              We implement automation, security, and AI frameworks that reduce manual workload, improve operational accuracy, and accelerate organizational efficiency.
-            </p>
+          <div className="md:col-span-3 hidden md:block">
+            <div className="h-24 w-full rounded-2xl overflow-hidden bg-slate-800/60">
+              <img
+                src={HERO_ARCH_IMAGE}
+                alt="Enterprise glass headquarters facade"
+                className="w-full h-full object-cover grayscale contrast-125 opacity-85"
+              />
+            </div>
           </div>
+        </motion.section>
 
-          <div className="grid md:grid-cols-3 gap-8">
+        {/* 2. Intro Statement + Unified 3-Column Capability Strip (Element Fleet exact geometry) */}
+        <motion.section
+          id="overview"
+          initial={SECTION_INITIAL}
+          whileInView={SECTION_IN_VIEW}
+          viewport={VIEWPORT}
+          transition={SECTION_TRANSITION}
+          className="scroll-mt-32"
+        >
+          <h2 className="text-2xl sm:text-[28px] font-display font-normal text-ink-900 leading-[1.3] tracking-[-0.02em] max-w-4xl mb-7">
+            An enterprise technology partner uniting purpose-built software products, structured implementation, and ongoing operational support.
+          </h2>
+
+          <div className="grid md:grid-cols-3 gap-[2px] bg-white rounded-[36px] overflow-hidden border border-slate-100">
             {[
               {
-                title: "Automation",
-                image: "https://images.unsplash.com/photo-1518432031352-d6fc5c10da5a?auto=format&fit=crop&w=600&q=75",
-                desc: "AI driven systems that streamline operations, eliminate fragmented workflows, and improve enterprise efficiency.",
-                link: "/solutions/automation"
+                num: "12",
+                icon: Layers,
+                caption:
+                  "Integrated enterprise platforms across governance, AI automation, and field operations.",
               },
               {
-                title: "Cybersecurity",
-                image: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=600&q=75",
-                desc: "Enterprise cybersecurity and risk management infrastructure tailored to secure and harden modern operational models.",
-                link: "/solutions/security"
+                num: "03",
+                icon: Globe,
+                caption:
+                  "Core product pillars spanning Enterprise Management, AI & Intelligence, and Infrastructure.",
               },
               {
-                title: "AI Training",
-                image: "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=600&q=75",
-                desc: "Institutional training and AI integration for workforce transformation from corporate seminars to certified programs.",
-                link: "/solutions/ai-education"
-              }
-            ].map((service, i) => (
-              <Link key={i} to={service.link} className="group block focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue rounded-3xl">
+                num: "05",
+                icon: ShieldCheck,
+                caption:
+                  "Structured delivery phases from discovery and walkthrough through deployment and support.",
+              },
+            ].map((stat, idx) => {
+              const Icon = stat.icon;
+              return (
                 <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.5, delay: i * 0.1 }}
-                  whileHover={{ y: -8 }}
-                  className="h-full bg-white border border-slate-200 hover:border-brand-blue/30 rounded-3xl hover:shadow-lg hover:shadow-brand-blue/5 transition-all overflow-hidden flex flex-col"
+                  key={stat.num}
+                  initial={{ opacity: 0, scale: 0.96 }}
+                  whileInView={{ opacity: 1, scale: 1 }}
+                  viewport={VIEWPORT}
+                  transition={{
+                    duration: 0.45,
+                    delay: idx * 0.07,
+                    ease: EASE_OUT,
+                  }}
+                  className="bg-surface-neutral p-8 lg:p-9 flex flex-col justify-between min-h-[192px]"
                 >
-                  <div className="w-full h-48 relative overflow-hidden bg-slate-100">
-                    <img src={service.image} alt={service.title} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
-                    <div className="absolute inset-0 bg-brand-blue/5 pointer-events-none mix-blend-multiply"></div>
+                  <div className="flex items-start justify-between gap-4 mb-8">
+                    <span className="font-display text-[42px] leading-none font-normal text-ink-900 tracking-[-0.03em]">
+                      {stat.num}
+                    </span>
+                    <Icon className="w-7 h-7 text-ink-500 stroke-[1.5] shrink-0" />
                   </div>
-                  <div className="p-8 flex-1 flex flex-col">
-                    <h3 className="text-xl font-display font-semibold text-slate-800 mb-4">{service.title}</h3>
-                    <p className="text-slate-600 mb-6 flex-1 text-[15px] leading-relaxed">{service.desc}</p>
-                    <div className="flex items-center gap-2 text-sm font-medium text-brand-blue mt-auto">
-                      Explore Solution <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                    </div>
-                  </div>
+                  <p className="text-sm text-ink-500 leading-relaxed">
+                    {stat.caption}
+                  </p>
                 </motion.div>
-              </Link>
-            ))}
+              );
+            })}
           </div>
-        </div>
-      </section>
 
-      {/* Why Choose Us */}
-      <section className="py-24 bg-white">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="grid md:grid-cols-2 gap-16">
+          {partners.length > 0 && (
+            <div className="mt-12 pt-8 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center gap-6 sm:gap-10">
+              <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-ink-500 shrink-0">
+                Technology Ecosystem
+              </span>
+              <div className="flex flex-wrap items-center gap-x-10 gap-y-5">
+                {partners.map((partner) => (
+                  <img
+                    key={partner.id}
+                    src={partner.logo_url}
+                    alt={partner.name}
+                    className="h-7 md:h-8 object-contain grayscale opacity-65 hover:grayscale-0 hover:opacity-100 transition-all duration-300"
+                  />
+                ))}
+              </div>
+            </div>
+          )}
+        </motion.section>
+
+        {/* 3. Full-Width Editorial Statement Block — Warm Apricot Blush (zero repeat after hero Aqua) */}
+        <motion.section
+          initial={SECTION_INITIAL}
+          whileInView={SECTION_IN_VIEW}
+          viewport={VIEWPORT}
+          transition={SECTION_TRANSITION}
+          className="rounded-[40px] bg-block-apricot p-10 sm:p-14 lg:p-16"
+        >
+          <p className="text-xl sm:text-2xl font-display font-normal text-ink-900 mb-5">
+            Why enterprises choose Macklemore:
+          </p>
+          <h2 className="text-2xl sm:text-[32px] lg:text-[36px] font-display font-normal text-ink-900 leading-[1.3] tracking-[-0.02em] max-w-4xl mb-8">
+            Modern operations shouldn&apos;t run on disconnected spreadsheets and stalled approvals. We unite twelve purpose-built platforms, structured implementation, and managed support—giving leadership clear control without the friction of stitching vendors together.
+          </h2>
+          <div className="text-xs sm:text-[13px] text-ink-700 mb-9 space-y-0.5">
+            <div className="font-medium text-ink-900">Macklemore Solutions</div>
+            <div>Enterprise Products, Implementation &amp; Managed Support</div>
+          </div>
+          <Link
+            to="/products"
+            className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#2C313A] hover:bg-ink-900 text-white text-sm font-medium transition-colors"
+          >
+            Explore our product suite
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </motion.section>
+
+        {/* 4. 50/50 Split Governance Spotlight — Luminous Glacier Aqua */}
+        <motion.section
+          initial={SECTION_INITIAL}
+          whileInView={SECTION_IN_VIEW}
+          viewport={VIEWPORT}
+          transition={SECTION_TRANSITION}
+          className="rounded-[40px] overflow-hidden grid md:grid-cols-2 min-h-[420px] bg-block-aqua"
+        >
+          <div className="min-h-[280px] md:min-h-full overflow-hidden bg-slate-200">
+            <img
+              src={SPOTLIGHT_IMAGE}
+              alt="Executive leadership team reviewing boardroom strategy and governance"
+              className="w-full h-full object-cover"
+              loading="lazy"
+            />
+          </div>
+          <div className="p-10 sm:p-12 lg:p-14 flex flex-col justify-center items-start">
+            <h2 className="text-2xl sm:text-[30px] lg:text-[34px] font-display font-normal text-ink-900 leading-[1.26] tracking-[-0.02em] mb-8">
+              See how BoardIntel, DocuSecure, and DataIQ bring boardroom oversight, contracts, and analytics into one clear view.
+            </h2>
+            <Link
+              to="/products/boardintel"
+              className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#2C313A] hover:bg-ink-900 text-white text-sm font-medium transition-colors"
+            >
+              Explore BoardIntel
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+        </motion.section>
+
+        {/* 5. Product Suite Showcase (Pure white breathing space) */}
+        <motion.section
+          initial={SECTION_INITIAL}
+          whileInView={SECTION_IN_VIEW}
+          viewport={VIEWPORT}
+          transition={SECTION_TRANSITION}
+        >
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-9">
             <div>
-              <h2 className="text-3xl md:text-4xl font-display font-bold mb-6 text-slate-900">
-                The Macklemore Advantage
+              <div className="flex items-center gap-2 text-xs font-medium text-brand-crimson mb-2.5">
+                <LayoutGrid className="w-3.5 h-3.5 stroke-[1.75]" />
+                Product Suite
+              </div>
+              <h2 className="text-3xl lg:text-[36px] font-display font-normal text-ink-900 leading-[1.15] tracking-[-0.02em]">
+                Enterprise products built for execution
               </h2>
-              <Link
-                to="/about"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-brand-blue text-white font-medium hover:bg-brand-blue-hover transition-colors shadow-md shadow-brand-blue/20 mt-4"
-              >
-                About Our Company <ArrowRight className="w-4 h-4" />
-              </Link>
             </div>
 
-            <AdvantageTimeline />
+            <div
+              role="tablist"
+              aria-label="Filter products by category"
+              className="flex flex-wrap gap-x-6 gap-y-2 border-b border-slate-200"
+            >
+              {(["Featured", ...PRODUCT_CATEGORIES] as ProductTabFilter[]).map(
+                (tab) => {
+                  const isActive = productFilter === tab;
+                  return (
+                    <button
+                      key={tab}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => setProductFilter(tab)}
+                      className={cn(
+                        "relative pb-2.5 text-sm font-medium transition-colors whitespace-nowrap",
+                        isActive
+                          ? "text-ink-900"
+                          : "text-ink-500 hover:text-ink-900"
+                      )}
+                    >
+                      {tab}
+                      {isActive && (
+                        <motion.span
+                          layoutId="productTabUnderline"
+                          transition={{ duration: 0.25, ease: EASE_OUT }}
+                          className="absolute inset-x-0 -bottom-px h-[2px] bg-brand-crimson"
+                        />
+                      )}
+                    </button>
+                  );
+                }
+              )}
+            </div>
           </div>
-        </div>
-      </section>
 
-      {/* Industries Section */}
-      <section className="py-24 bg-slate-50 border-t border-slate-100">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <h2 className="text-3xl md:text-4xl font-display font-bold mb-6 text-slate-900">
-              Industries We Serve
-            </h2>
-            <p className="text-slate-600 text-lg">
-              We deploy advanced automation and security frameworks tailored specifically to the operational constraints and regulatory needs of complex sectors.
-            </p>
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={productFilter}
+              initial={{ opacity: 0, x: 14 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -14 }}
+              transition={{ duration: 0.26, ease: EASE_OUT }}
+              className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-7 gap-y-10"
+            >
+              {visibleProducts.map((product) => (
+                <Link
+                  key={product.slug}
+                  to={`/products/${product.slug}`}
+                  className="group flex flex-col transition-transform duration-300 hover:-translate-y-1.5"
+                >
+                  <div className="aspect-[16/10] w-full rounded-[24px] overflow-hidden bg-surface-neutral">
+                    <img
+                      src={product.image}
+                      alt={product.imageAlt}
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      loading="lazy"
+                    />
+                  </div>
+                  <div className="mt-5 flex flex-col flex-1">
+                    <span className="text-[11px] font-medium uppercase tracking-[0.1em] text-ink-500 mb-2">
+                      {product.category}
+                    </span>
+                    <h3 className="text-[22px] font-display font-normal text-ink-900 group-hover:text-brand-crimson transition-colors mb-2 leading-snug">
+                      {product.name}
+                    </h3>
+                    <p className="text-sm text-ink-500 leading-relaxed flex-1 mb-5">
+                      {product.shortDescription}
+                    </p>
+                    <div className="mt-auto bg-surface-neutral group-hover:bg-surface-mist rounded-full px-5 py-3 flex items-center justify-between text-sm font-medium text-ink-900 transition-colors">
+                      <span>Explore product</span>
+                      <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </motion.div>
+          </AnimatePresence>
+
+          <div className="mt-8 flex justify-end">
+            <Link
+              to="/products"
+              className="inline-flex items-center gap-2 text-sm font-medium text-ink-900 hover:text-brand-crimson transition-colors"
+            >
+              View all 12 products
+              <ArrowRight className="w-4 h-4" />
+            </Link>
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
-            {["Logistics companies", "Financial Services", "Healthcare", "Retail & E-commerce", "Education", "SMEs & Enterprises"].map((industry, i) => (
-              <div key={i} className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm text-center hover:shadow-md hover:border-brand-blue/30 transition-all">
-                <h3 className="font-display font-semibold text-slate-800 text-lg">{industry}</h3>
+        </motion.section>
+
+        {/* 6. Business Outcomes Dark Band (Signature Livera #0A1128 + '+' grid + inverting cards) */}
+        <motion.section
+          initial={SECTION_INITIAL}
+          whileInView={SECTION_IN_VIEW}
+          viewport={VIEWPORT}
+          transition={SECTION_TRANSITION}
+          className="rounded-[40px] bg-midnight livera-crosshair-bg text-white p-8 sm:p-12 lg:p-14"
+        >
+          <div className="grid lg:grid-cols-12 gap-10 lg:gap-12">
+            {/* Left Anchor Column */}
+            <div className="lg:col-span-4 flex flex-col justify-between gap-8">
+              <div className="flex items-center gap-2 text-xs font-medium text-white/70">
+                <Target className="w-3.5 h-3.5 stroke-[1.75]" />
+                Business Outcomes
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
 
+              <div className="space-y-6">
+                <p className="text-sm sm:text-[15px] text-slate-300 leading-relaxed">
+                  Every platform and implementation is organized around clear operational outcomes—not disconnected tools.
+                </p>
+                <Link
+                  to="/request-demo"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white hover:bg-surface-mist text-midnight text-sm font-medium transition-colors"
+                >
+                  Schedule a Demo
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </div>
 
-      {/* Case Studies Preview Section */}
-      <section className="py-24 bg-slate-50 border-t border-slate-100">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="flex justify-between items-end mb-16">
-            <div>
-              <h2 className="text-3xl md:text-4xl font-display font-bold mb-4 text-slate-900">
-                Recent Impact
-              </h2>
-              <p className="text-slate-600 text-lg max-w-xl">
-                See how we tranform operational capacity through precision implementation.
+              <p className="text-xs text-slate-400 pt-4 border-t border-white/10">
+                Deploy a single product or connect multiple platforms across your organization.
               </p>
             </div>
-            <Link to="/case-stuies" className="hidden md:flex items-center gap-2 text-brand-blue font-medium hover:text-brand-blue-hover transition-colors">
-              View all cases <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
 
-          <div className="grid md:grid-cols-3 gap-8">
-            {[
-              {
-                title: "Automation Projects",
-                link: "/case-studies#case-01",
-                image: "https://images.unsplash.com/photo-1647427060118-4911c9821b82?auto=format&fit=crop&w=600&q=75",
-                desc: "Scaling supply chain operations with intelligent workflow integration, eliminating data silos by 80%.",
-                category: "Logistics"
-              },
-              {
-                title: "Cybersecurity Implementations",
-                link: "/case-studies#case-02",
-                image: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=600&q=75",
-                desc: "Enterprise hardening against zero-day threats in regulated data environments with automated monitoring.",
-                category: "Finance"
-              },
-              {
-                title: "AI Marketing Results",
-                link: "/case-studies#case-04",
-                image: "https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&w=600&q=75",
-                desc: "Deploying predictive analytics and AI-driven campaign automation, multiplying lead qualification rates.",
-                category: "E-Commerce"
-              }
-            ].map((study, i) => (
-              <Link key={i} to={study.link} className="group block focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue rounded-3xl">
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.5, delay: i * 0.1 }}
-                  whileHover={{ y: -8 }}
-                  className="h-full bg-slate-50 border border-slate-200 hover:border-brand-blue/30 rounded-3xl shadow-sm hover:shadow-lg transition-all overflow-hidden flex flex-col"
+            {/* Right 2×2 Inverting Outcome Grid */}
+            <div className="lg:col-span-8">
+              <h2 className="text-3xl lg:text-[38px] font-display font-normal text-white leading-[1.15] tracking-[-0.025em] mb-8">
+                Four operational outcomes that guide every implementation.
+              </h2>
+
+              <div className="grid sm:grid-cols-2 gap-4">
+                {BUSINESS_OUTCOMES.map((outcome, idx) => {
+                  const Icon = outcome.icon;
+                  const isInverted = activeOutcomeIndex === idx;
+                  return (
+                    <motion.div
+                      key={outcome.num}
+                      initial={{ opacity: 0, scale: 0.96 }}
+                      whileInView={{ opacity: 1, scale: 1 }}
+                      viewport={VIEWPORT}
+                      transition={{
+                        duration: 0.45,
+                        delay: idx * 0.07,
+                        ease: EASE_OUT,
+                      }}
+                      onMouseEnter={() => setActiveOutcomeIndex(idx)}
+                      onFocus={() => setActiveOutcomeIndex(idx)}
+                      className={cn(
+                        "rounded-[22px] p-6 flex flex-col justify-between transition-colors duration-300 border",
+                        isInverted
+                          ? "bg-[#EEF2F7] text-midnight border-transparent"
+                          : "bg-midnight-card text-white border-white/[0.08]"
+                      )}
+                    >
+                      <div className="flex items-start justify-between gap-4">
+                        <Icon
+                          className={cn(
+                            "w-5 h-5 stroke-[1.6] transition-colors",
+                            isInverted ? "text-brand-crimson" : "text-slate-300"
+                          )}
+                        />
+                        <span
+                          className={cn(
+                            "text-xs font-medium tracking-wider",
+                            isInverted ? "text-slate-500" : "text-slate-400"
+                          )}
+                        >
+                          {outcome.num}
+                        </span>
+                      </div>
+
+                      <div
+                        className={cn(
+                          "my-5 border-t",
+                          isInverted ? "border-slate-300" : "border-white/10"
+                        )}
+                      />
+
+                      <div>
+                        <h3
+                          className={cn(
+                            "text-lg font-display font-medium mb-1.5",
+                            isInverted ? "text-midnight" : "text-white"
+                          )}
+                        >
+                          {outcome.title}
+                        </h3>
+                        <p
+                          className={cn(
+                            "text-sm leading-relaxed mb-4",
+                            isInverted ? "text-ink-700" : "text-slate-300"
+                          )}
+                        >
+                          {outcome.desc}
+                        </p>
+                        <div
+                          className={cn(
+                            "flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium",
+                            isInverted ? "text-ink-500" : "text-slate-400"
+                          )}
+                        >
+                          {outcome.products.map((prod, pIdx) => (
+                            <span
+                              key={prod.slug}
+                              className="inline-flex items-center gap-2"
+                            >
+                              {pIdx > 0 && <span aria-hidden="true">·</span>}
+                              <Link
+                                to={`/products/${prod.slug}`}
+                                className={cn(
+                                  "hover:underline underline-offset-4 transition-colors",
+                                  isInverted
+                                    ? "text-midnight hover:text-brand-crimson"
+                                    : "text-white/90 hover:text-white"
+                                )}
+                              >
+                                {prod.label}
+                              </Link>
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    </motion.div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </motion.section>
+
+        {/* 6. Industries We Serve (Livera vertical anchor list + hairline outcome rows) */}
+        <motion.section
+          initial={SECTION_INITIAL}
+          whileInView={SECTION_IN_VIEW}
+          viewport={VIEWPORT}
+          transition={SECTION_TRANSITION}
+        >
+          <div className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+            <div className="lg:col-span-4">
+              <span className="text-xs font-medium text-brand-crimson block mb-2.5">
+                Industries
+              </span>
+              <h2 className="text-3xl font-display font-normal text-ink-900 leading-[1.18] tracking-[-0.02em] mb-7">
+                Configured for real sector realities
+              </h2>
+
+              <div
+                role="tablist"
+                aria-label="Select industry sector"
+                className="flex flex-col border-l border-slate-200"
+              >
+                {INDUSTRY_TABS.map((tab) => {
+                  const isActive = tab.id === activeIndustryId;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => setActiveIndustryId(tab.id)}
+                      className={cn(
+                        "relative flex items-center justify-between text-left py-2.5 pl-4 text-sm transition-colors",
+                        isActive
+                          ? "text-ink-900 font-medium"
+                          : "text-ink-500 hover:text-ink-900"
+                      )}
+                    >
+                      {isActive && (
+                        <motion.span
+                          layoutId="industryAnchorBar"
+                          transition={{ duration: 0.25, ease: EASE_OUT }}
+                          className="absolute -left-px top-0 bottom-0 w-[2px] bg-brand-crimson"
+                        />
+                      )}
+                      <span>{tab.label}</span>
+                      {isActive && (
+                        <ChevronRight className="w-4 h-4 text-brand-crimson shrink-0" />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="mt-7 pl-4">
+                <Link
+                  to="/industries"
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-900 hover:text-brand-crimson transition-colors"
                 >
-                  <div className="w-full h-48 relative overflow-hidden bg-slate-100">
-                    <img src={study.image} alt={study.title} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
-                    <div className="absolute inset-0 bg-brand-blue/5 pointer-events-none mix-blend-multiply"></div>
+                  View all industries
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </div>
+            </div>
+
+            <div className="lg:col-span-8">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activeIndustry.id}
+                  initial={{ opacity: 0, x: 14 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -14 }}
+                  transition={{ duration: 0.26, ease: EASE_OUT }}
+                  className="rounded-[40px] bg-block-sky overflow-hidden grid md:grid-cols-12"
+                >
+                  <div className="md:col-span-5 min-h-[260px] bg-slate-200">
+                    <img
+                      src={activeIndustry.image}
+                      alt={activeIndustry.imageAlt}
+                      className="w-full h-full object-cover"
+                      loading="lazy"
+                    />
                   </div>
-                  <div className="p-8 flex-1 flex flex-col">
-                    <span className="inline-block px-3 py-1 bg-white text-xs font-semibold text-brand-blue border border-brand-blue/20 rounded-full mb-4 w-fit">
-                      {study.category}
-                    </span>
-                    <h3 className="text-xl font-display font-semibold text-slate-900 mb-4 group-hover:text-brand-blue transition-colors">{study.title}</h3>
-                    <p className="text-slate-600 mb-6 flex-1 text-[15px] leading-relaxed">{study.desc}</p>
-                    <div className="text-sm font-medium text-slate-800 flex items-center gap-2 mt-auto">
-                      Read Case Study <ArrowRight className="w-4 h-4 text-brand-blue group-hover:translate-x-1 transition-transform" />
+                  <div className="md:col-span-7 p-8 sm:p-10 flex flex-col justify-between">
+                    <div>
+                      <h3 className="text-2xl font-display font-normal text-midnight leading-snug mb-2.5">
+                        {activeIndustry.headline}
+                      </h3>
+                      <p className="text-sm text-ink-700 leading-relaxed mb-6">
+                        {activeIndustry.summary}
+                      </p>
+
+                      <ul className="border-t border-slate-900/15 divide-y divide-slate-900/15">
+                        {activeIndustry.focusPoints.map((point) => (
+                          <li
+                            key={point}
+                            className="py-3 flex items-start gap-3 text-sm text-midnight"
+                          >
+                            <span
+                              aria-hidden="true"
+                              className="text-brand-crimson font-medium shrink-0"
+                            >
+                              →
+                            </span>
+                            <span>{point}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div className="pt-5 mt-2 flex flex-wrap items-center justify-between gap-4 text-xs text-ink-700">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <span>Relevant platforms:</span>
+                        {activeIndustry.products.map((prod, idx) => (
+                          <span
+                            key={prod.slug}
+                            className="inline-flex items-center gap-2"
+                          >
+                            {idx > 0 && <span aria-hidden="true">·</span>}
+                            <Link
+                              to={`/products/${prod.slug}`}
+                              className="font-medium text-midnight underline underline-offset-4 decoration-slate-900/30 hover:text-brand-crimson hover:decoration-brand-crimson transition-colors"
+                            >
+                              {prod.label}
+                            </Link>
+                          </span>
+                        ))}
+                      </div>
+                      <Link
+                        to={`/industries/${
+                          activeIndustry.id === "finance"
+                            ? "financial-services"
+                            : activeIndustry.id === "enterprise"
+                              ? "government"
+                              : activeIndustry.id
+                        }`}
+                        className="inline-flex items-center gap-1 font-medium text-midnight hover:text-brand-crimson transition-colors whitespace-nowrap"
+                      >
+                        Explore {activeIndustry.label}
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </Link>
                     </div>
                   </div>
                 </motion.div>
+              </AnimatePresence>
+            </div>
+          </div>
+        </motion.section>
+
+        {/* 8. Reversed 50/50 Delivery Spotlight — Warm Sunlit Champagne (Element Fleet Section 6 flow) */}
+        <motion.section
+          initial={SECTION_INITIAL}
+          whileInView={SECTION_IN_VIEW}
+          viewport={VIEWPORT}
+          transition={SECTION_TRANSITION}
+          className="rounded-[40px] overflow-hidden grid md:grid-cols-2 min-h-[420px] bg-block-champagne"
+        >
+          <div className="p-10 sm:p-12 lg:p-14 flex flex-col justify-between gap-8">
+            <div className="space-y-4">
+              <span className="text-xs font-medium text-ink-700 block">
+                Implementation Approach
+              </span>
+              <h2 className="text-2xl sm:text-[30px] lg:text-[32px] font-display font-normal text-ink-900 leading-[1.26] tracking-[-0.02em]">
+                Structured delivery from discovery and live walkthrough through deployment, training, and ongoing support.
+              </h2>
+            </div>
+
+            <div className="space-y-6">
+              <div className="border-t border-ink-900/15 pt-4 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs font-medium text-ink-700">
+                {DELIVERY_STEPS.map((step, idx) => (
+                  <span key={step.num} className="inline-flex items-center gap-2.5">
+                    {idx > 0 && <span aria-hidden="true" className="text-ink-900/30">·</span>}
+                    <span>
+                      <span className="text-ink-900">{step.num}</span> {step.title}
+                    </span>
+                  </span>
+                ))}
+              </div>
+
+              <Link
+                to="/advantage"
+                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#2C313A] hover:bg-ink-900 text-white text-sm font-medium transition-colors w-fit"
+              >
+                Why Macklemore stands out
+                <ArrowRight className="w-4 h-4" />
               </Link>
+            </div>
+          </div>
+
+          <div className="min-h-[280px] md:min-h-full overflow-hidden bg-slate-200">
+            <img
+              src={DELIVERY_IMAGE}
+              alt="Operations and implementation specialists coordinating structured deployment"
+              className="w-full h-full object-cover"
+              loading="lazy"
+            />
+          </div>
+        </motion.section>
+
+        {/* 8. Insights & Recent Impact (Element Fleet 3-column borderless cards) */}
+        <motion.section
+          initial={SECTION_INITIAL}
+          whileInView={SECTION_IN_VIEW}
+          viewport={VIEWPORT}
+          transition={SECTION_TRANSITION}
+        >
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-9">
+            <h2 className="text-3xl font-display font-normal text-ink-900 leading-tight tracking-[-0.02em]">
+              Insights and recent impact
+            </h2>
+            <Link
+              to="/case-studies"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-900 hover:text-brand-crimson transition-colors shrink-0"
+            >
+              View all case studies
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-7">
+            {liveCasePreviews.map((item, idx) => (
+              <motion.div
+                key={item.id}
+                initial={{ opacity: 0, scale: 0.96 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={VIEWPORT}
+                transition={{
+                  duration: 0.45,
+                  delay: idx * 0.07,
+                  ease: EASE_OUT,
+                }}
+              >
+                <Link
+                  to={item.to}
+                  className="group flex flex-col h-full transition-transform duration-300 hover:-translate-y-1.5"
+                >
+                  <div className="aspect-[4/3] w-full rounded-[24px] overflow-hidden bg-surface-neutral">
+                    <img
+                      src={item.image}
+                      alt={item.title}
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      loading="lazy"
+                    />
+                  </div>
+                  <div className="mt-5 flex flex-col flex-1">
+                    <span className="text-[11px] font-medium uppercase tracking-[0.1em] text-ink-500 mb-2">
+                      {item.category}
+                    </span>
+                    <h3 className="text-[20px] font-display font-normal text-ink-900 group-hover:text-brand-crimson transition-colors mb-2 leading-snug">
+                      {item.title}
+                    </h3>
+                    <p className="text-sm text-ink-500 leading-relaxed flex-1 mb-5">
+                      {item.summary}
+                    </p>
+                    <div className="mt-auto bg-surface-neutral group-hover:bg-surface-mist rounded-full px-5 py-3 flex items-center justify-between text-sm font-medium text-ink-900 transition-colors">
+                      <span>Read More</span>
+                      <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+                    </div>
+                  </div>
+                </Link>
+              </motion.div>
             ))}
           </div>
-          <div className="mt-8 text-center md:hidden">
-            <Link to="/case-studies" className="inline-flex items-center gap-2 text-brand-blue font-medium hover:text-brand-blue-hover transition-colors">
-              View all cases <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-        </div>
-      </section>
+        </motion.section>
 
-      {/* CTA Section */}
-      <section className="py-24 bg-brand-blue-hover text-white text-center">
-        <div className="max-w-4xl mx-auto px-6">
-          <h2 className="text-4xl md:text-5xl font-display font-bold mb-6 text-white">
-            Ready to Scale Your Infrastructure?
-          </h2>
-          <p className="text-xl text-white/80 mb-10 max-w-2xl mx-auto">
-            Speak directly with our team to architect the right automation, security, and AI integrations for your business.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link to="/deal-room" className="inline-flex items-center justify-center px-8 py-4 rounded-xl bg-white text-brand-blue font-bold hover:bg-slate-50 shadow-md transition-colors text-lg">
-              Request a Demo
+        {/* 10. Pre-Footer Conversion Banner — Luminous Glacier Aqua (Element Fleet Section 8) */}
+        <motion.section
+          initial={SECTION_INITIAL}
+          whileInView={SECTION_IN_VIEW}
+          viewport={VIEWPORT}
+          transition={SECTION_TRANSITION}
+          className="rounded-[40px] bg-block-aqua px-8 py-12 md:px-14 md:py-16 flex flex-col md:flex-row md:items-center justify-between gap-8"
+        >
+          <div className="max-w-xl">
+            <h2 className="text-3xl md:text-[36px] font-display font-normal text-midnight leading-tight tracking-[-0.02em] mb-2">
+              Ready to connect?
+            </h2>
+            <p className="text-sm sm:text-[15px] text-ink-700 leading-relaxed">
+              Speak with our solutions team to walk through the right platforms for your organization.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <Link
+              to="/request-demo"
+              className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-brand-crimson hover:bg-brand-crimson-hover text-white text-sm font-medium transition-colors"
+            >
+              Schedule a Demo
+              <ArrowRight className="w-4 h-4" />
             </Link>
-            <Link to="/" className="inline-flex items-center justify-center px-8 py-4 rounded-xl bg-brand-blue border border-white/20 text-white font-bold hover:bg-brand-cyan/20 transition-colors text-lg">
-              Book a Call
+            <Link
+              to="/contact"
+              className="inline-flex items-center px-7 py-3.5 rounded-full bg-white hover:bg-slate-50 text-ink-900 text-sm font-medium transition-colors"
+            >
+              Contact our team
             </Link>
           </div>
-        </div>
-      </section>
+        </motion.section>
+      </div>
     </div>
   );
 }

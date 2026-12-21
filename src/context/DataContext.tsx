@@ -1,5 +1,88 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { supabase } from '../lib/supabase';
+import {
+  PRODUCTS as DEFAULT_PRODUCTS,
+  type Product,
+  type ProductAvailabilityStatus,
+  type ProductCategory,
+  type ProductIconName,
+} from '../data/products';
+
+function mapRowToProduct(row: Record<string, any>, fallback?: Product): Product {
+  const safeArray = <T,>(val: unknown, fb: T[]): T[] =>
+    Array.isArray(val) ? (val as T[]) : fb;
+
+  return {
+    slug: String(row.slug || fallback?.slug || ''),
+    name: String(row.name || fallback?.name || ''),
+    category: (row.category || fallback?.category || 'Enterprise Management') as ProductCategory,
+    tagline: String(row.tagline || fallback?.tagline || ''),
+    shortDescription: String(row.short_description ?? row.shortDescription ?? fallback?.shortDescription ?? ''),
+    menuDescription: String(row.menu_description ?? row.menuDescription ?? fallback?.menuDescription ?? ''),
+    image: String(row.image || fallback?.image || ''),
+    imageAlt: String(row.image_alt ?? row.imageAlt ?? fallback?.imageAlt ?? ''),
+    illustration: String(row.illustration || fallback?.illustration || '/illustrations/performance.svg'),
+    illustrationAlt: String(row.illustration_alt ?? row.illustrationAlt ?? fallback?.illustrationAlt ?? ''),
+    screenshotUrl: row.screenshot_url || row.screenshotUrl || fallback?.screenshotUrl || undefined,
+    brochureUrl: row.brochure_url || row.brochureUrl || fallback?.brochureUrl || undefined,
+    videoUrl: row.video_url || row.videoUrl || fallback?.videoUrl || undefined,
+    iconName: (row.icon_name || row.iconName || fallback?.iconName || 'layers') as ProductIconName,
+    deliveryModel: (row.delivery_model || row.deliveryModel || fallback?.deliveryModel || 'Proprietary Platform') as Product['deliveryModel'],
+    availabilityStatus: (row.availability_status || row.availabilityStatus || fallback?.availabilityStatus || 'live') as ProductAvailabilityStatus,
+    isFeatured: typeof row.is_featured === 'boolean' ? row.is_featured : (fallback?.isFeatured ?? false),
+    sortOrder: typeof row.sort_order === 'number' ? row.sort_order : (fallback?.sortOrder ?? 100),
+    targetBuyers: safeArray(row.target_buyers, fallback?.targetBuyers ?? []),
+    businessProblem: row.business_problem && typeof row.business_problem === 'object' && Object.keys(row.business_problem).length > 0
+      ? row.business_problem
+      : (fallback?.businessProblem ?? { title: '', summary: '', painPoints: [] }),
+    valueDelivered: row.value_delivered && typeof row.value_delivered === 'object' && Object.keys(row.value_delivered).length > 0
+      ? row.value_delivered
+      : (fallback?.valueDelivered ?? { title: '', summary: '', benefits: [] }),
+    capabilities: safeArray(row.capabilities, fallback?.capabilities ?? []),
+    useCases: safeArray(row.use_cases, fallback?.useCases ?? []),
+    integrations: safeArray(row.integrations, fallback?.integrations ?? []),
+    deploymentAndSecurity: safeArray(row.deployment_and_security, fallback?.deploymentAndSecurity ?? []),
+    faqs: safeArray(row.faqs, fallback?.faqs ?? []),
+    relatedSlugs: safeArray(row.related_slugs, fallback?.relatedSlugs ?? []),
+    relatedSolutions: safeArray(row.related_solutions, fallback?.relatedSolutions ?? []),
+    relatedIndustries: safeArray(row.related_industries, fallback?.relatedIndustries ?? []),
+  };
+}
+
+function mapProductToRow(product: Product) {
+  return {
+    slug: product.slug,
+    name: product.name,
+    category: product.category,
+    tagline: product.tagline,
+    short_description: product.shortDescription,
+    menu_description: product.menuDescription,
+    image: product.image,
+    image_alt: product.imageAlt,
+    illustration: product.illustration,
+    illustration_alt: product.illustrationAlt,
+    screenshot_url: product.screenshotUrl || null,
+    brochure_url: product.brochureUrl || null,
+    video_url: product.videoUrl || null,
+    icon_name: product.iconName,
+    delivery_model: product.deliveryModel,
+    availability_status: product.availabilityStatus,
+    is_featured: Boolean(product.isFeatured),
+    sort_order: product.sortOrder ?? 100,
+    target_buyers: product.targetBuyers,
+    business_problem: product.businessProblem,
+    value_delivered: product.valueDelivered,
+    capabilities: product.capabilities,
+    use_cases: product.useCases,
+    integrations: product.integrations,
+    deployment_and_security: product.deploymentAndSecurity,
+    faqs: product.faqs,
+    related_slugs: product.relatedSlugs,
+    related_solutions: product.relatedSolutions,
+    related_industries: product.relatedIndustries,
+    updated_at: new Date().toISOString(),
+  };
+}
 
 export interface TeamMember {
   id: string;
@@ -87,6 +170,8 @@ interface DataContextType {
   eguides: EGuide[];
   playbooks: Playbook[];
   jobs: JobOpening[];
+  products: Product[];
+  productsSource: 'static' | 'supabase';
   loading: boolean;
   refreshData: () => Promise<void>;
   
@@ -98,6 +183,7 @@ interface DataContextType {
     eguides: boolean;
     playbooks: boolean;
     jobs: boolean;
+    products: boolean;
   };
   fetchedStates: {
     team: boolean;
@@ -107,6 +193,7 @@ interface DataContextType {
     eguides: boolean;
     playbooks: boolean;
     jobs: boolean;
+    products: boolean;
   };
   fetchTeam: (force?: boolean) => Promise<void>;
   fetchPartners: (force?: boolean) => Promise<void>;
@@ -115,6 +202,10 @@ interface DataContextType {
   fetchEGuides: (force?: boolean) => Promise<void>;
   fetchPlaybooks: (force?: boolean) => Promise<void>;
   fetchJobs: (force?: boolean) => Promise<void>;
+  fetchProducts: (force?: boolean) => Promise<void>;
+  upsertProduct: (product: Product) => Promise<{ success: boolean; error?: string }>;
+  deleteProduct: (slug: string) => Promise<{ success: boolean; error?: string }>;
+  seedDefaultProducts: () => Promise<{ success: boolean; error?: string }>;
   addJob: (job: Omit<JobOpening, 'id' | 'created_at'>) => Promise<{ success: boolean; error?: string; usedStorage?: 'supabase' | 'local' }>;
   updateJob: (id: string, updates: Partial<JobOpening>) => Promise<{ success: boolean; error?: string }>;
   deleteJob: (id: string) => Promise<{ success: boolean; error?: string }>;
@@ -128,10 +219,12 @@ const DataContext = createContext<DataContextType>({
   eguides: [],
   playbooks: [],
   jobs: [],
+  products: DEFAULT_PRODUCTS,
+  productsSource: 'static',
   loading: false,
   refreshData: async () => {},
-  loadingStates: { team: false, partners: false, blogs: false, caseStudies: false, eguides: false, playbooks: false, jobs: false },
-  fetchedStates: { team: false, partners: false, blogs: false, caseStudies: false, eguides: false, playbooks: false, jobs: false },
+  loadingStates: { team: false, partners: false, blogs: false, caseStudies: false, eguides: false, playbooks: false, jobs: false, products: false },
+  fetchedStates: { team: false, partners: false, blogs: false, caseStudies: false, eguides: false, playbooks: false, jobs: false, products: false },
   fetchTeam: async () => {},
   fetchPartners: async () => {},
   fetchBlogs: async () => {},
@@ -139,6 +232,10 @@ const DataContext = createContext<DataContextType>({
   fetchEGuides: async () => {},
   fetchPlaybooks: async () => {},
   fetchJobs: async () => {},
+  fetchProducts: async () => {},
+  upsertProduct: async () => ({ success: false }),
+  deleteProduct: async () => ({ success: false }),
+  seedDefaultProducts: async () => ({ success: false }),
   addJob: async () => ({ success: false }),
   updateJob: async () => ({ success: false }),
   deleteJob: async () => ({ success: false }),
@@ -217,6 +314,39 @@ export const useJobs = () => {
   return { jobs, loading: loadingStates.jobs, fetchJobs, addJob, updateJob, deleteJob };
 };
 
+export const useProducts = () => {
+  const {
+    products,
+    productsSource,
+    loadingStates,
+    fetchedStates,
+    fetchProducts,
+    upsertProduct,
+    deleteProduct,
+    seedDefaultProducts,
+  } = useContext(DataContext);
+  useEffect(() => {
+    if (!fetchedStates.products && !loadingStates.products) {
+      fetchProducts();
+    }
+  }, [fetchedStates.products, loadingStates.products, fetchProducts]);
+  return {
+    products,
+    productsSource,
+    loading: loadingStates.products,
+    fetchProducts,
+    upsertProduct,
+    deleteProduct,
+    seedDefaultProducts,
+  };
+};
+
+export const useProduct = (slug?: string) => {
+  const { products, loading, productsSource } = useProducts();
+  const product = slug ? products.find((p) => p.slug === slug) : undefined;
+  return { product, loading, productsSource };
+};
+
 export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [team, setTeam] = useState<TeamMember[]>([]);
   const [partners, setPartners] = useState<Partner[]>([]);
@@ -225,6 +355,8 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [eguides, setEguides] = useState<EGuide[]>([]);
   const [playbooks, setPlaybooks] = useState<Playbook[]>([]);
   const [jobs, setJobs] = useState<JobOpening[]>([]);
+  const [products, setProducts] = useState<Product[]>(DEFAULT_PRODUCTS);
+  const [productsSource, setProductsSource] = useState<'static' | 'supabase'>('static');
 
   const [loadingStates, setLoadingStates] = useState({
     team: false,
@@ -234,6 +366,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     eguides: false,
     playbooks: false,
     jobs: false,
+    products: false,
   });
 
   const [fetchedStates, setFetchedStates] = useState({
@@ -244,6 +377,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     eguides: false,
     playbooks: false,
     jobs: false,
+    products: false,
   });
 
   const fetchTeam = useCallback(async (force = false) => {
@@ -487,6 +621,87 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return { success: true };
   }, []);
 
+  const fetchProducts = useCallback(async (force = false) => {
+    if (fetchedStates.products && !force) return;
+    setLoadingStates(prev => ({ ...prev, products: true }));
+    try {
+      const { data, error } = await supabase
+        .from('products')
+        .select('*')
+        .order('sort_order', { ascending: true });
+
+      if (!error && data && data.length > 0) {
+        const mapped = data.map((row: Record<string, any>) => {
+          const fallback = DEFAULT_PRODUCTS.find(p => p.slug === row.slug);
+          return mapRowToProduct(row, fallback);
+        });
+        setProducts(mapped);
+        setProductsSource('supabase');
+      } else {
+        setProducts(DEFAULT_PRODUCTS);
+        setProductsSource('static');
+      }
+      setFetchedStates(prev => ({ ...prev, products: true }));
+    } catch {
+      setProducts(DEFAULT_PRODUCTS);
+      setProductsSource('static');
+      setFetchedStates(prev => ({ ...prev, products: true }));
+    } finally {
+      setLoadingStates(prev => ({ ...prev, products: false }));
+    }
+  }, [fetchedStates.products]);
+
+  const upsertProduct = useCallback(async (product: Product) => {
+    try {
+      const { error } = await supabase
+        .from('products')
+        .upsert(mapProductToRow(product), { onConflict: 'slug' });
+      if (error) {
+        return { success: false, error: error.message };
+      }
+      setProducts(prev => {
+        const exists = prev.some(p => p.slug === product.slug);
+        const next = exists
+          ? prev.map(p => (p.slug === product.slug ? product : p))
+          : [...prev, product];
+        return next.sort((a, b) => (a.sortOrder ?? 100) - (b.sortOrder ?? 100));
+      });
+      setProductsSource('supabase');
+      return { success: true };
+    } catch (err: any) {
+      return { success: false, error: err?.message || 'Failed to save product.' };
+    }
+  }, []);
+
+  const deleteProduct = useCallback(async (slug: string) => {
+    try {
+      const { error } = await supabase.from('products').delete().eq('slug', slug);
+      if (error) return { success: false, error: error.message };
+      setProducts(prev => prev.filter(p => p.slug !== slug));
+      return { success: true };
+    } catch (err: any) {
+      return { success: false, error: err?.message || 'Failed to delete product.' };
+    }
+  }, []);
+
+  const seedDefaultProducts = useCallback(async () => {
+    try {
+      const rows = DEFAULT_PRODUCTS.map((p, idx) =>
+        mapProductToRow({ ...p, sortOrder: idx + 1 })
+      );
+      const { error } = await supabase
+        .from('products')
+        .upsert(rows, { onConflict: 'slug' });
+      if (error) return { success: false, error: error.message };
+      setProducts(DEFAULT_PRODUCTS);
+      setProductsSource('supabase');
+      setFetchedStates(prev => ({ ...prev, products: true }));
+      return { success: true };
+    } catch (err: any) {
+      return { success: false, error: err?.message || 'Failed to seed products.' };
+    }
+  }, []);
+
   const refreshData = useCallback(async () => {
     const promises = [];
     if (fetchedStates.team) promises.push(fetchTeam(true));
@@ -496,8 +711,9 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (fetchedStates.eguides) promises.push(fetchEGuides(true));
     if (fetchedStates.playbooks) promises.push(fetchPlaybooks(true));
     if (fetchedStates.jobs) promises.push(fetchJobs(true));
+    if (fetchedStates.products) promises.push(fetchProducts(true));
     await Promise.all(promises);
-  }, [fetchedStates, fetchTeam, fetchPartners, fetchBlogs, fetchCaseStudies, fetchEGuides, fetchPlaybooks, fetchJobs]);
+  }, [fetchedStates, fetchTeam, fetchPartners, fetchBlogs, fetchCaseStudies, fetchEGuides, fetchPlaybooks, fetchJobs, fetchProducts]);
 
   const loading = Object.values(loadingStates).some(Boolean);
 
@@ -510,6 +726,8 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
       eguides,
       playbooks,
       jobs,
+      products,
+      productsSource,
       loading,
       refreshData,
       loadingStates,
@@ -521,6 +739,10 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
       fetchEGuides,
       fetchPlaybooks,
       fetchJobs,
+      fetchProducts,
+      upsertProduct,
+      deleteProduct,
+      seedDefaultProducts,
       addJob,
       updateJob,
       deleteJob

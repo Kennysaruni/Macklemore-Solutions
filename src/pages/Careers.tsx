@@ -1,166 +1,169 @@
 import { motion } from "motion/react";
 import { Link } from "react-router-dom";
-import { ArrowRight, GraduationCap, Briefcase, Users, Star } from "lucide-react";
+import { ArrowRight, GraduationCap, Briefcase, Users, Star, Check } from "lucide-react";
+import SeoHead from "@/src/components/SeoHead";
+
+const EASE_OUT = [0.22, 1, 0.36, 1] as const;
+
+const PATHWAYS = [
+  {
+    icon: GraduationCap,
+    title: "Student Programs",
+    desc: "Foundational training, mentorship, and practical AI skill-building for students.",
+  },
+  {
+    icon: Briefcase,
+    title: "Internships",
+    desc: "Hands-on project experience, coaching, and exposure to enterprise systems.",
+  },
+  {
+    icon: Users,
+    title: "Entry-Level Roles",
+    desc: "Real work on automation and product deployments alongside experienced mentors.",
+  },
+  {
+    icon: Star,
+    title: "Experienced Talent",
+    desc: "Lead architecture, guide enterprise rollouts, and shape platform innovation.",
+  },
+];
 
 export default function Careers() {
   return (
-    <div className="flex flex-col pt-32 pb-24 bg-white">
-      <div className="max-w-[1440px] mx-auto px-6 w-full">
-        <div className="flex flex-col md:flex-row-reverse items-center gap-12 lg:gap-20 mb-24">
+    <div className="w-full bg-white">
+      <SeoHead
+        title="Careers"
+        description="Build your career at Macklemore Solutions across AI, automation, cybersecurity, cloud architecture, and enterprise delivery."
+        path="/careers"
+      />
+
+      <section className="bg-surface-neutral/70 border-b border-slate-100 py-14 md:py-20">
+        <div className="max-w-[1180px] mx-auto px-6 grid lg:grid-cols-12 gap-10 items-center">
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="flex-1"
+            initial={{ opacity: 0, filter: "blur(5px)" }}
+            animate={{ opacity: 1, filter: "blur(0px)" }}
+            transition={{ duration: 0.45, ease: EASE_OUT }}
+            className="lg:col-span-6 space-y-5"
           >
-            <div className="text-brand-blue font-semibold uppercase tracking-wider text-sm mb-3">
+            <span className="text-xs font-medium text-brand-crimson block">
               Careers at Macklemore
-            </div>
-            <h1 className="text-4xl md:text-5xl font-display font-bold text-slate-900 mb-6 leading-tight">
-              Build Your Future With Real Projects, Real Mentorship, and Real Impact.
+            </span>
+            <h1 className="text-4xl md:text-5xl font-display font-normal text-ink-900 leading-[1.08] tracking-[-0.025em]">
+              Build your future on real projects and meaningful impact
             </h1>
-            <div className="text-lg text-slate-600 leading-relaxed space-y-4 mb-8">
-              <p>
-                At Macklemore Solutions, we create high-impact opportunities for students, interns, and seasoned professionals to excel through hands-on experience in AI, enterprise automation, cybersecurity, cloud architecture, and digital operations.
-              </p>
-              <p>
-                Our career programs are designed to help emerging talent build practical skills, work on real business challenges for institutional clients, and develop the technical confidence needed to lead in modern technology environments.
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-4">
+            <p className="text-base sm:text-lg text-ink-500 leading-relaxed">
+              Opportunities for students, interns, and experienced specialists working across AI, automation, cybersecurity, and enterprise systems.
+            </p>
+            <div className="flex flex-wrap gap-3 pt-1">
               <Link
                 to="/careers/positions"
-                className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-brand-blue text-white font-medium hover:bg-brand-blue-hover shadow-md shadow-brand-blue/20 transition-all text-base"
+                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-brand-crimson hover:bg-brand-crimson-hover text-white text-sm font-medium transition-colors"
               >
-                View Open Positions <ArrowRight className="w-4 h-4" />
+                View Open Positions
+                <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
                 to="/about"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-slate-100 text-slate-700 font-medium hover:bg-slate-200 transition-all text-base"
+                className="inline-flex items-center px-6 py-3.5 rounded-full bg-white border border-slate-300 hover:border-ink-900 text-ink-900 text-sm font-medium transition-colors"
               >
-                About Our Culture
+                About Our Team
               </Link>
             </div>
           </motion.div>
 
           <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
+            initial={{ opacity: 0, scale: 0.97 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.2 }}
-            className="flex-1 w-full relative"
+            transition={{ duration: 0.5, delay: 0.06, ease: EASE_OUT }}
+            className="lg:col-span-6"
           >
-            <div className="aspect-[4/3] rounded-3xl overflow-hidden shadow-2xl relative">
-              <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=75" alt="Team collaborating in a modern office" className="w-full h-full object-cover" />
-              <div className="absolute inset-0 bg-brand-cyan/10 mix-blend-multiply pointer-events-none"></div>
+            <div className="aspect-[4/3] rounded-[32px] overflow-hidden bg-slate-200">
+              <img
+                src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=80"
+                alt="Team collaborating in a modern technology workplace"
+                className="w-full h-full object-cover"
+              />
             </div>
-            <div className="absolute -bottom-6 -left-6 w-32 h-32 bg-brand-blue/20 rounded-full blur-2xl pointer-events-none"></div>
-            <div className="absolute -top-6 -right-6 w-32 h-32 bg-brand-cyan/20 rounded-full blur-2xl pointer-events-none"></div>
           </motion.div>
         </div>
+      </section>
 
-        <div className="grid md:grid-cols-2 gap-16 mb-24">
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            variants={{
-              hidden: { opacity: 0, x: -20 },
-              visible: { opacity: 1, x: 0, transition: { staggerChildren: 0.1 } }
-            }}
-          >
-            <h2 className="text-2xl font-display font-bold text-slate-900 mb-8">Career Pathways at Macklemore Solutions</h2>
-            <div className="space-y-8">
-              {[
-                {
-                  icon: <GraduationCap className="w-5 h-5 text-brand-cyan" />,
-                  title: "Student Programs",
-                  desc: "High school, college, or university students – Foundational training, mentorship, and AI skill-building"
-                },
-                {
-                  icon: <Briefcase className="w-5 h-5 text-brand-blue" />,
-                  title: "Internships",
-                  desc: "Graduates and newcomers to tech – Project experience, coaching, and exposure to enterprise systems"
-                },
-                {
-                  icon: <Users className="w-5 h-5 text-indigo-500" />,
-                  title: "Entry-Level Roles",
-                  desc: "Early-career professionals – Real work on AI and automation projects, peer mentoring, job readiness"
-                },
-                {
-                  icon: <Star className="w-5 h-5 text-purple-500" />,
-                  title: "Experienced Talent",
-                  desc: "Tech professionals – Lead projects, drive AI and automation innovation, and mentor others"
-                }
-              ].map((path, i) => (
-                <motion.div variants={{ hidden: { opacity: 0, y: 10 }, visible: { opacity: 1, y: 0 } }} key={i} className="flex gap-4 p-4 rounded-xl hover:bg-slate-50 transition-colors border border-transparent hover:border-slate-100">
-                  <div className="w-12 h-12 rounded-lg bg-white border border-slate-200 shadow-sm flex items-center justify-center shrink-0">
-                    {path.icon}
+      <div className="max-w-[1180px] mx-auto px-6 py-16 space-y-16">
+        <section className="grid md:grid-cols-12 gap-10">
+          <div className="md:col-span-7 space-y-6">
+            <h2 className="text-3xl font-display font-normal text-ink-900">
+              Career pathways
+            </h2>
+            <div className="grid sm:grid-cols-2 gap-5">
+              {PATHWAYS.map((p) => {
+                const Icon = p.icon;
+                return (
+                  <div
+                    key={p.title}
+                    className="rounded-[24px] bg-surface-neutral p-6 space-y-3"
+                  >
+                    <Icon className="w-5 h-5 text-brand-crimson stroke-[1.75]" />
+                    <h3 className="text-lg font-display font-medium text-ink-900">
+                      {p.title}
+                    </h3>
+                    <p className="text-sm text-ink-500 leading-relaxed">
+                      {p.desc}
+                    </p>
                   </div>
-                  <div>
-                    <h3 className="text-lg font-display font-semibold text-slate-900 mb-1">{path.title}</h3>
-                    <p className="text-slate-600 text-sm leading-relaxed">{path.desc}</p>
-                  </div>
-                </motion.div>
-              ))}
+                );
+              })}
             </div>
-          </motion.div>
+          </div>
 
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.3 }}
-            className="bg-slate-50 border border-slate-200 rounded-2xl p-8 shadow-sm hover:shadow-md transition-shadow h-fit"
-          >
-            <h2 className="text-2xl font-display font-bold text-slate-900 mb-6">Why Join Macklemore Solutions?</h2>
-
-            <ul className="space-y-6">
+          <div className="md:col-span-5 rounded-[32px] bg-block-champagne p-8 sm:p-10 space-y-6">
+            <h2 className="text-2xl font-display font-normal text-midnight">
+              Why join Macklemore
+            </h2>
+            <ul className="border-t border-ink-900/15 divide-y divide-ink-900/15">
               {[
-                "Work on meaningful, global AI and automation projects",
-                "Hybrid & remote work flexibility",
-                "Access to structured training and AI certifications",
-                "Diverse, inclusive, and collaborative team environment",
-                "Opportunities for measurable professional growth"
-              ].map((item, i) => (
-                <li key={i} className="flex gap-4">
-                  <div className="w-6 h-6 rounded-full bg-brand-cyan/20 flex items-center justify-center shrink-0 mt-0.5">
-                    <div className="w-2 h-2 bg-brand-cyan rounded-full" />
-                  </div>
-                  <span className="text-slate-700 font-medium">{item}</span>
+                "Meaningful enterprise AI and automation deployments",
+                "Hybrid and remote work flexibility",
+                "Structured mentorship and continuous learning",
+                "Collaborative, inclusive global team culture",
+                "Clear pathways for professional growth",
+              ].map((item) => (
+                <li
+                  key={item}
+                  className="py-3.5 flex items-start gap-3 text-sm font-medium text-midnight"
+                >
+                  <Check className="w-4 h-4 text-ink-900 shrink-0 mt-0.5" />
+                  <span>{item}</span>
                 </li>
               ))}
             </ul>
-          </motion.div>
-        </div>
+          </div>
+        </section>
 
-        <div className="bg-slate-50 border border-slate-200 rounded-3xl p-10 md:p-14 text-center max-w-4xl mx-auto shadow-sm">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-blue/10 text-brand-blue text-xs font-semibold uppercase tracking-wider mb-4">
-            Join Our Global Team
+        <section className="rounded-[40px] bg-midnight livera-crosshair-bg text-white px-8 py-12 md:px-14 md:py-16 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="max-w-xl">
+            <h2 className="text-3xl font-display font-normal mb-2">
+              Ready for your next chapter?
+            </h2>
+            <p className="text-sm sm:text-base text-slate-300">
+              Explore current openings or reach out to our recruitment team.
+            </p>
           </div>
-          <h2 className="text-3xl md:text-4xl font-display font-bold text-slate-900 mb-4">
-            Ready to Take the Next Step in Your Career?
-          </h2>
-          <p className="text-slate-600 max-w-2xl mx-auto text-lg mb-8 leading-relaxed">
-            Whether you are looking for an internship, entry-level opportunity, or senior technical leadership role, explore our open positions or register for upcoming vacancies.
-          </p>
-          <div className="flex flex-wrap justify-center items-center gap-4">
-            <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }} className="inline-block">
-              <Link
-                to="/careers/positions"
-                className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-brand-blue text-white font-medium hover:bg-brand-blue-hover shadow-md shadow-brand-blue/20 transition-all text-lg"
-              >
-                View Open Positions <ArrowRight className="w-5 h-5" />
-              </Link>
-            </motion.div>
-            <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }} className="inline-block">
-              <Link
-                to="/contact"
-                className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-white text-slate-700 font-medium hover:bg-slate-100 border border-slate-200 transition-all text-lg"
-              >
-                Contact Recruitment
-              </Link>
-            </motion.div>
+          <div className="flex flex-wrap gap-3">
+            <Link
+              to="/careers/positions"
+              className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-brand-crimson hover:bg-brand-crimson-hover text-white text-sm font-medium transition-colors"
+            >
+              View Open Positions
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+            <Link
+              to="/contact"
+              className="inline-flex items-center px-6 py-3.5 rounded-full bg-white text-midnight text-sm font-medium hover:bg-surface-mist transition-colors"
+            >
+              Contact Recruitment
+            </Link>
           </div>
-        </div>
+        </section>
       </div>
     </div>
   );
