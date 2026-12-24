@@ -50,6 +50,11 @@
     @apply font-display tracking-tight text-ink-900;
   }
 
+  .bg-midnight :where(h1, h2, h3, h4, h5, h6),
+  .bg-midnight-card :where(h1, h2, h3, h4, h5, h6) {
+    color: inherit;
+  }
+
   a:focus-visible,
   button:focus-visible,
   input:focus-visible,

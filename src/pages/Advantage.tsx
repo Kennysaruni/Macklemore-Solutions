@@ -120,7 +120,7 @@ export default function Advantage() {
             <span className="text-xs font-medium text-red-400 block mb-2">
               Five-Phase Delivery
             </span>
-            <h2 className="text-3xl font-display font-normal">
+            <h2 className="text-3xl font-display font-normal text-white">
               Predictable execution from discovery to ongoing support
             </h2>
           </div>
@@ -131,10 +131,10 @@ export default function Advantage() {
                 <span className="text-xs font-medium text-red-400">
                   {step.num}
                 </span>
-                <h3 className="text-lg font-display font-medium">
+                <h3 className="text-lg font-display font-medium text-white">
                   {step.title}
                 </h3>
-                <p className="text-sm text-slate-400 leading-relaxed">
+                <p className="text-sm text-slate-300 leading-relaxed">
                   {step.desc}
                 </p>
               </div>

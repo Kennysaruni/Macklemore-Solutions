@@ -171,7 +171,7 @@ export default function Solutions() {
               <Layers className="w-4 h-4 text-red-400" />
               How We Deliver
             </div>
-            <h2 className="text-3xl md:text-[36px] font-display font-normal leading-tight">
+            <h2 className="text-3xl md:text-[36px] font-display font-normal text-white leading-tight">
               A consistent five-phase implementation standard
             </h2>
           </div>
@@ -185,7 +185,7 @@ export default function Solutions() {
                 <h3 className="text-lg font-display font-medium text-white">
                   {step.title}
                 </h3>
-                <p className="text-sm text-slate-400 leading-relaxed">
+                <p className="text-sm text-slate-300 leading-relaxed">
                   {step.desc}
                 </p>
               </div>

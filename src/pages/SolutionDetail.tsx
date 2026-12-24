@@ -272,7 +272,7 @@ export default function SolutionDetail({ forcedSlug }: SolutionDetailProps) {
                 <span className="text-xs font-medium text-red-400 block mb-2">
                   Connected Platforms
                 </span>
-                <h2 className="text-2xl md:text-3xl font-display font-normal">
+                <h2 className="text-2xl md:text-3xl font-display font-normal text-white">
                   Products supporting {solution.name}
                 </h2>
               </div>
@@ -294,7 +294,7 @@ export default function SolutionDetail({ forcedSlug }: SolutionDetailProps) {
                     name={p.iconName}
                     className="w-5 h-5 text-red-400 group-hover:text-brand-crimson mb-4 transition-colors"
                   />
-                  <h3 className="text-lg font-display font-medium mb-1.5">
+                  <h3 className="text-lg font-display font-medium text-white group-hover:text-midnight transition-colors mb-1.5">
                     {p.name}
                   </h3>
                   <p className="text-sm text-slate-300 group-hover:text-ink-700 transition-colors">

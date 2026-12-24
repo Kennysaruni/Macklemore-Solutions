@@ -57,19 +57,19 @@ export default function Login() {
           transition={{ duration: 0.5, ease: EASE_OUT }}
           className="space-y-5 max-w-md"
         >
-          <div className="inline-flex items-center gap-2 text-xs font-medium text-red-400">
+          <div className="inline-flex items-center gap-2 text-xs font-medium text-red-300">
             <ShieldCheck className="w-4 h-4" />
             Internal Content &amp; Operations Portal
           </div>
-          <h1 className="text-4xl font-display font-normal leading-[1.12] tracking-[-0.025em]">
+          <h1 className="text-4xl font-display font-normal text-white leading-[1.12] tracking-[-0.025em]">
             Manage products, content, and enterprise leads in one workspace.
           </h1>
-          <p className="text-sm text-slate-300 leading-relaxed">
+          <p className="text-sm text-slate-200 leading-relaxed">
             Preview blog posts, case studies, playbooks, and product updates live before publishing to Macklemore Solutions.
           </p>
         </motion.div>
 
-        <div className="text-xs text-slate-400">
+        <div className="text-xs text-slate-300">
           Macklemore Solutions · USA · Canada · Nigeria
         </div>
       </div>

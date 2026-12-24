@@ -148,15 +148,15 @@ export default function Playbooks() {
         </section>
 
         <section className="rounded-[40px] bg-midnight livera-crosshair-bg text-white p-8 sm:p-12 space-y-8">
-          <h2 className="text-2xl sm:text-3xl font-display font-normal">
+          <h2 className="text-2xl sm:text-3xl font-display font-normal text-white">
             How to apply a playbook
           </h2>
           <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-6 pt-4 border-t border-white/10">
             {STEPS.map((s) => (
               <div key={s.num} className="space-y-2">
                 <span className="text-xs font-medium text-red-400">{s.num}</span>
-                <h3 className="text-lg font-display font-medium">{s.title}</h3>
-                <p className="text-sm text-slate-400">{s.desc}</p>
+                <h3 className="text-lg font-display font-medium text-white">{s.title}</h3>
+                <p className="text-sm text-slate-300">{s.desc}</p>
               </div>
             ))}
           </div>

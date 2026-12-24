@@ -119,13 +119,13 @@ export default function AdminDashboard() {
       {/* Executive Welcome Hero Card */}
       <div className="rounded-[32px] bg-midnight livera-crosshair-bg text-white p-7 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <div className="space-y-2 max-w-xl">
-          <span className="text-xs font-medium text-red-400 block">
+          <span className="text-xs font-medium text-red-300 block">
             Executive CMS Overview
           </span>
-          <h2 className="text-2xl sm:text-3xl font-display font-normal leading-tight">
+          <h2 className="text-2xl sm:text-3xl font-display font-normal text-white leading-tight">
             Macklemore Solutions Admin Workspace
           </h2>
-          <p className="text-sm text-slate-300 leading-relaxed">
+          <p className="text-sm text-slate-200 leading-relaxed">
             Author content with live previews, verify uploaded media automatically, manage product CTAs, and track demo leads from one place.
           </p>
         </div>

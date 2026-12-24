@@ -385,7 +385,7 @@ export default function Resources() {
                 <Video className="w-4 h-4" />
                 Webinars &amp; Executive Briefings
               </div>
-              <h2 className="text-3xl font-display font-normal">
+              <h2 className="text-3xl font-display font-normal text-white">
                 Request a private briefing session
               </h2>
             </div>

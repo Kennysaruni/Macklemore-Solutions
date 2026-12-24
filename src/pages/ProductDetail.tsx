@@ -451,7 +451,7 @@ export default function ProductDetail() {
                 <Play className="w-3.5 h-3.5" />
                 Guided Walkthrough
               </div>
-              <h3 className="text-2xl font-display font-normal mb-6">
+              <h3 className="text-2xl font-display font-normal text-white mb-6">
                 Watch {product.name} in action
               </h3>
               <div className="aspect-video w-full rounded-2xl overflow-hidden bg-slate-900">

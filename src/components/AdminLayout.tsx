@@ -112,7 +112,7 @@ export default function AdminLayout() {
         <div className="flex-1 overflow-y-auto py-5 px-3 space-y-6">
           {NAV_GROUPS.map((group) => (
             <div key={group.label}>
-              <div className="px-3 mb-2 text-[10px] font-medium uppercase tracking-[0.14em] text-slate-400">
+              <div className="px-3 mb-2 text-[10px] font-medium uppercase tracking-[0.14em] text-slate-300">
                 {group.label}
               </div>
               <nav className="space-y-1">
@@ -132,7 +132,7 @@ export default function AdminLayout() {
                         "relative flex items-center px-3 py-2.5 text-[13px] font-medium rounded-xl transition-colors group",
                         isActive
                           ? "bg-white/10 text-white"
-                          : "text-slate-300 hover:bg-white/[0.06] hover:text-white"
+                          : "text-slate-200 hover:bg-white/[0.06] hover:text-white"
                       )}
                     >
                       {isActive && (
@@ -145,8 +145,8 @@ export default function AdminLayout() {
                         className={cn(
                           "mr-3 shrink-0 h-4 w-4 transition-colors",
                           isActive
-                            ? "text-red-400"
-                            : "text-slate-400 group-hover:text-white"
+                            ? "text-red-300"
+                            : "text-slate-300 group-hover:text-white"
                         )}
                       />
                       <span>{item.name}</span>
@@ -159,7 +159,7 @@ export default function AdminLayout() {
         </div>
 
         <div className="p-4 border-t border-white/10 space-y-2">
-          <div className="px-3 py-1.5 text-xs text-slate-400 truncate">
+          <div className="px-3 py-1.5 text-xs text-slate-300 truncate">
             {user?.email}
           </div>
           <button

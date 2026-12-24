@@ -175,7 +175,7 @@ export default function DealRoom() {
             <span className="text-xs font-medium text-red-400 block">
               Direct Inquiry
             </span>
-            <h2 className="text-3xl font-display font-normal">
+            <h2 className="text-3xl font-display font-normal text-white">
               Submit a Deal Room brief
             </h2>
             <p className="text-sm text-slate-300 leading-relaxed">

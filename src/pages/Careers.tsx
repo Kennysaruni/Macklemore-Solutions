@@ -141,7 +141,7 @@ export default function Careers() {
 
         <section className="rounded-[40px] bg-midnight livera-crosshair-bg text-white px-8 py-12 md:px-14 md:py-16 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="max-w-xl">
-            <h2 className="text-3xl font-display font-normal mb-2">
+            <h2 className="text-3xl font-display font-normal text-white mb-2">
               Ready for your next chapter?
             </h2>
             <p className="text-sm sm:text-base text-slate-300">

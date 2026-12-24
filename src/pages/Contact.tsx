@@ -128,7 +128,7 @@ export default function Contact() {
         <div className="grid lg:grid-cols-12 gap-10 items-start">
           {/* Contact Information */}
           <div className="lg:col-span-5 rounded-[32px] bg-midnight livera-crosshair-bg text-white p-8 sm:p-10 space-y-8">
-            <h2 className="text-2xl font-display font-normal">
+            <h2 className="text-2xl font-display font-normal text-white">
               Contact Information
             </h2>
 
